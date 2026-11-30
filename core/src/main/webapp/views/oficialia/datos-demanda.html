@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>SIJ Morelos | Datos de la demanda</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link href="../../assets/css/oficialia-ui.css"
+          rel="stylesheet">
+
+    <style>
+
+        /* PLACEHOLDERS */
+
+        .ofi-datos-page .ofi-campos input::placeholder {
+            color: #829087;
+            opacity: 1;
+        }
+
+        .ofi-datos-page .ofi-campos input:focus::placeholder {
+            color: transparent !important;
+            opacity: 0;
+        }
+
+        .ofi-datos-page .ofi-campos input[readonly] {
+            background: #FFFFFF;
+            cursor: default;
+        }
+
+        .ofi-datos-page .ofi-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+    </style>
+
+</head>
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-datos-page">
+
+<div class="ofi-shell">
+
+    <!-- MENÚ LATERAL -->
+
+    <aside class="ofi-sidebar" aria-label="Menú de Oficialía">
+
+        <img class="ofi-logo"
+             src="../../assets/img/logo-morelos.png"
+             alt="Gobierno del Estado de Morelos">
+
+        <p class="ofi-section-label">OFICIALÍA</p>
+
+        <nav class="ofi-nav">
+
+            <a href="nueva-demanda.html"
+               aria-current="page">
+
+                <i class="bi bi-house-door"></i>
+                Demandas
+
+            </a>
+
+            <a href="expedientes.html">
+
+                <i class="bi bi-people"></i>
+                Expedientes
+
+            </a>
+
+            <a href="registro-parte2.html">
+
+                <i class="bi bi-bank"></i>
+                Mesas
+
+            </a>
+
+            <a href="#segunda-instancia"
+               id="seg-instancia">
+
+                <i class="bi bi-link-45deg"></i>
+                Segunda instancia
+
+            </a>
+
+        </nav>
+
+        <!-- INFORMACIÓN DEL USUARIO -->
+
+        <div class="ofi-sidebar-footer">
+
+            <div class="ofi-secure-session">
+
+                <i class="bi bi-circle-fill"></i>
+                Sesión institucional segura
+
+            </div>
+
+            <div class="ofi-user">
+
+                <i class="bi bi-person"></i>
+
+                <div class="ofi-user-info">
+
+                    <strong id="ofi-usuario">
+                        Verificando sesión...
+                    </strong>
+
+                    <small id="ofi-rol"></small>
+
+                </div>
+
+            </div>
+
+            <a class="ofi-profile"
+               href="perfil.html">
+
+                Mi perfil
+
+            </a>
+
+            <a class="ofi-logout"
+               href="../../api/auth/logout"
+               id="btn-cerrar-sesion">
+
+                Cerrar sesión
+
+            </a>
+
+        </div>
+
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <div class="ofi-main">
+
+        <!-- BARRA SUPERIOR -->
+
+        <header class="ofi-topbar">
+
+            <div class="ofi-breadcrumb">
+
+                <a href="panel.html">
+                    Sistema de gestión judicial
+                </a>
+
+                <span>/</span>
+
+                <span>Demandas</span>
+
+            </div>
+
+            <div class="ofi-right">
+
+                <span>Acceso restringido</span>
+
+                <i class="bi bi-bell"></i>
+
+                <span>MX</span>
+
+            </div>
+
+        </header>
+
+        <main class="ofi-content">
+
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+                <h1 class="ofi-title">
+                    Datos de la demanda
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Paso 4 de 8 · Clasificación inicial de la demanda
+                </p>
+
+                <!-- FORMULARIO -->
+
+                <section class="ofi-card ofi-promovente-card">
+
+                    <h2>Clasificación del asunto</h2>
+
+                    <form id="form-demanda"
+                          autocomplete="off">
+
+                        <div class="ofi-campos">
+
+                            <!-- MATERIA -->
+
+                            <label for="idMateria">
+
+                                Materia única *
+
+                                <select id="idMateria"
+                                        name="idMateria"
+                                        autocomplete="off"
+                                        required>
+
+                                    <option value=""
+                                            selected
+                                            disabled>
+
+                                        Cargando materias...
+
+                                    </option>
+
+                                </select>
+
+                            </label>
+
+                            <!-- JUZGADO -->
+
+                            <label for="juzgadoRecepcion">
+
+                                Juzgado de recepción
+
+                                <input type="text"
+                                       id="juzgadoRecepcion"
+                                       name="juzgadoRecepcion"
+                                       placeholder="Juzgado asignado a usuario"
+                                       autocomplete="off"
+                                       readonly>
+
+                            </label>
+
+                            <!-- TIPO DE TRÁMITE -->
+
+                            <label for="tipoTramite">
+
+                                Tipo de trámite *
+
+                                <select id="tipoTramite"
+                                        name="tipoTramite"
+                                        autocomplete="off"
+                                        required>
+
+                                    <option value=""
+                                            selected
+                                            disabled>
+
+                                        Demanda / Oficio
+
+                                    </option>
+
+                                    <option value="DEMANDA">
+                                        Demanda
+                                    </option>
+
+                                    <option value="OFICIO">
+                                        Oficio
+                                    </option>
+
+                                </select>
+
+                            </label>
+
+                            <!-- FECHA DE RECEPCIÓN -->
+
+                            <label for="fechaRecepcion">
+
+                                Fecha de recepción
+
+                                <input type="text"
+                                       id="fechaRecepcion"
+                                       name="fechaRecepcion"
+                                       autocomplete="off"
+                                       readonly>
+
+                            </label>
+
+                            <!-- REFERENCIA -->
+
+                            <label for="referencia">
+
+                                Referencia o partes involucradas
+
+                                <input type="text"
+                                       id="referencia"
+                                       name="referencia"
+                                       maxlength="500"
+                                       autocomplete="off"
+                                       placeholder="Datos que ayuden a identificar el asunto">
+
+                            </label>
+
+                        </div>
+
+                        <!-- INFORMACIÓN -->
+
+                        <div class="ofi-validacion-box">
+
+                            <h3>Materia única</h3>
+
+                            <p>
+
+                                Oficialía asigna una sola materia;
+                                Audiencias puede corregirla después
+                                con auditoría. La materia permite
+                                verificar duplicados.
+
+                            </p>
+
+                        </div>
+
+                        <!-- MENSAJES -->
+
+                        <div id="mensaje-demanda"
+                             class="ofi-mensaje"
+                             role="status"
+                             aria-live="polite"
+                             hidden>
+                        </div>
+
+                        <!-- BOTONES -->
+
+                        <div class="ofi-promovente-actions">
+
+                            <button class="ofi-button ofi-button-primary"
+                                    id="btn-continuar"
+                                    type="submit"
+                                    disabled>
+
+                                Continuar
+
+                            </button>
+
+                            <a class="ofi-button"
+                               id="btn-regresar"
+                               href="demandado.html">
+
+                                Regresar
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script src="../../assets/js/oficialia/validaciones-oficialia.js"></script>
+
+<script>
+
+    const formulario =
+        document.getElementById('form-demanda');
+
+    const materia =
+        formulario.elements.idMateria;
+
+    const tipoTramite =
+        formulario.elements.tipoTramite;
+
+    const juzgado =
+        formulario.elements.juzgadoRecepcion;
+
+    const fecha =
+        formulario.elements.fechaRecepcion;
+
+    const referencia =
+        formulario.elements.referencia;
+
+    const btnContinuar =
+        document.getElementById('btn-continuar');
+
+    let sesionValida = false;
+
+    let verificando = false;
+
+    let pantallaLista = false;
+
+    let idJuzgado = null;
+
+    let fechaISO = '';
+
+    let promovente = null;
+
+    let demandado = null;
+
+    // RECUPERAR BORRADORES
+
+    function leerBorrador(clave) {
+
+        try {
+
+            return JSON.parse(
+                sessionStorage.getItem(clave)
+            );
+
+        } catch (error) {
+
+            console.error(error);
+
+            return null;
+
+        }
+    }
+
+    // LIMPIAR TODOS LOS BORRADORES
+
+    function limpiarBorradores() {
+
+        const claves = [
+
+            'oficialia_promovente_borrador',
+
+            'oficialia_demandado_borrador',
+
+            'oficialia_demanda_borrador',
+
+            'oficialia_coincidencias_borrador',
+
+            'oficialia_duplicidad_decision',
+
+            'oficialia_duplicidad_confirmada',
+
+            'oficialia_parte1_validada',
+
+            'ofiModalidad',
+
+            'ofiDenunciaAnonima'
+
+        ];
+
+        claves.forEach(clave => {
+
+            sessionStorage.removeItem(clave);
+
+        });
+    }
+
+    // LIMPIAR RESULTADOS DE DUPLICIDAD ANTERIORES
+
+    function limpiarResultadosDuplicidad() {
+
+        const claves = [
+
+            'oficialia_coincidencias_borrador',
+
+            'oficialia_duplicidad_decision',
+
+            'oficialia_duplicidad_confirmada',
+
+            'oficialia_parte1_validada'
+
+        ];
+
+        claves.forEach(clave => {
+
+            sessionStorage.removeItem(clave);
+
+        });
+    }
+
+    // MOSTRAR MENSAJES
+
+    function mostrarMensaje(texto, tipo = 'error') {
+
+        const elemento =
+            document.getElementById('mensaje-demanda');
+
+        elemento.textContent = texto;
+
+        elemento.className =
+            'ofi-mensaje ofi-mensaje-' + tipo;
+
+        elemento.hidden = false;
+
+    }
+
+    function limpiarMensaje() {
+
+        const elemento =
+            document.getElementById('mensaje-demanda');
+
+        elemento.hidden = true;
+
+        elemento.textContent = '';
+
+    }
+
+    // CONFIGURAR FECHA ACTUAL
+
+    function configurarFecha() {
+
+        const partes = new Intl.DateTimeFormat(
+            'es-MX',
+            {
+                timeZone: 'America/Mexico_City',
+
+                year: 'numeric',
+
+                month: '2-digit',
+
+                day: '2-digit'
+            }
+
+        ).formatToParts(new Date());
+
+        const obtener = tipo =>
+            partes.find(
+                parte => parte.type === tipo
+            ).value;
+
+        const dia = obtener('day');
+
+        const mes = obtener('month');
+
+        const anio = obtener('year');
+
+        fecha.value = `${dia}/${mes}/${anio}`;
+
+        fechaISO = `${anio}-${mes}-${dia}`;
+
+    }
+
+    // SESIÓN EXPIRADA
+
+    function cerrarSesionExpirada() {
+
+        sesionValida = false;
+
+        pantallaLista = false;
+
+        btnContinuar.disabled = true;
+
+        limpiarBorradores();
+
+        location.replace('../../index.html');
+
+    }
+
+    // VERIFICAR SESIÓN
+
+    async function verificarSesion() {
+
+        const respuesta = await fetch(
+
+            '../../api/auth/session',
+
+            {
+                credentials: 'same-origin',
+
+                cache: 'no-store'
+            }
+
+        );
+
+        if (respuesta.status === 401) {
+
+            cerrarSesionExpirada();
+
+            return false;
+
+        }
+
+        if (!respuesta.ok) {
+
+            throw new Error(
+                'No se pudo verificar la sesión.'
+            );
+
+        }
+
+        const sesion = await respuesta.json();
+
+        if (!sesion.ok) {
+
+            cerrarSesionExpirada();
+
+            return false;
+
+        }
+
+        document.getElementById('ofi-usuario').textContent =
+            sesion.nombreCompleto || 'Usuario institucional';
+
+        document.getElementById('ofi-rol').textContent =
+            sesion.rol || '';
+
+        idJuzgado = Number(sesion.idJuzgado);
+
+        if (!Number.isInteger(idJuzgado) ||
+            idJuzgado <= 0) {
+
+            throw new Error(
+                'El usuario no tiene un juzgado asignado.'
+            );
+
+        }
+
+        juzgado.value =
+            sesion.nombreJuzgado || 'Juzgado asignado';
+
+        sesionValida = true;
+
+        return true;
+
+    }
+
+    // CARGAR MATERIAS DESDE MYSQL
+
+    async function cargarMaterias() {
+
+        const respuesta = await fetch(
+
+            '../../api/oficialia/mesas-oficio?accion=materias',
+
+            {
+                credentials: 'same-origin',
+
+                cache: 'no-store'
+            }
+
+        );
+
+        if (respuesta.status === 401) {
+
+            cerrarSesionExpirada();
+
+            throw new Error('La sesión ha expirado.');
+
+        }
+
+        if (!respuesta.ok) {
+
+            throw new Error(
+                'No fue posible cargar las materias.'
+            );
+
+        }
+
+        const datos = await respuesta.json();
+
+        if (!datos.ok) {
+
+            throw new Error(
+                datos.mensaje ||
+                'No fue posible consultar las materias.'
+            );
+
+        }
+
+        const opcionInicial =
+            new Option(
+                'Seleccionar materia',
+                '',
+                true,
+                true
+            );
+
+        opcionInicial.disabled = true;
+
+        materia.replaceChildren(opcionInicial);
+
+        if (!Array.isArray(datos.materias)) {
+
+            throw new Error(
+                'La lista de materias recibida no es válida.'
+            );
+
+        }
+
+        datos.materias.forEach(item => {
+
+            if (item.idMateria &&
+                item.nombreMateria) {
+
+                materia.add(
+
+                    new Option(
+
+                        item.nombreMateria,
+
+                        item.idMateria
+
+                    )
+
+                );
+
+            }
+
+        });
+
+        if (materia.options.length <= 1) {
+
+            throw new Error(
+                'No hay materias disponibles.'
+            );
+
+        }
+
+    }
+
+    // INICIALIZAR CAMPOS
+
+    function inicializarCampos() {
+
+        materia.value = '';
+
+        tipoTramite.value = '';
+
+        referencia.value = '';
+
+    }
+
+    // RECUPERAR CLASIFICACIÓN ANTERIOR
+
+    function recuperarClasificacion() {
+
+        const borrador = leerBorrador(
+            'oficialia_demanda_borrador'
+        );
+
+        if (!borrador) {
+
+            inicializarCampos();
+
+            limpiarResultadosDuplicidad();
+
+            return;
+
+        }
+
+        const mismoDemandante =
+            JSON.stringify(borrador.promovente) ===
+            JSON.stringify(promovente);
+
+        const mismoDemandado =
+            JSON.stringify(borrador.demandado) ===
+            JSON.stringify(demandado);
+
+        const mismoJuzgado =
+            Number(borrador.idJuzgado) === idJuzgado;
+
+        if (!mismoDemandante ||
+            !mismoDemandado ||
+            !mismoJuzgado) {
+
+            sessionStorage.removeItem(
+                'oficialia_demanda_borrador'
+            );
+
+            limpiarResultadosDuplicidad();
+
+            inicializarCampos();
+
+            return;
+
+        }
+
+        materia.value =
+            borrador.idMateria || '';
+
+        tipoTramite.value =
+            borrador.tipoTramite || '';
+
+        referencia.value =
+            borrador.referencia || '';
+
+    }
+
+    // OCULTAR PLACEHOLDER AL SELECCIONAR EL CAMPO
+
+    const ejemploReferencia =
+        referencia.getAttribute('placeholder');
+
+    referencia.addEventListener('focus', function () {
+
+        referencia.removeAttribute('placeholder');
+
+    });
+
+    referencia.addEventListener('blur', function () {
+
+        referencia.setAttribute(
+            'placeholder',
+            ejemploReferencia
+        );
+
+    });
+
+    // PREPARAR CONSULTA DE DUPLICIDAD
+
+    function prepararConsulta() {
+
+        return {
+
+            nombrePromovente:
+                promovente?.nombreCompleto || '',
+
+            curpRfcPromovente:
+                promovente?.curpRfc || '',
+
+            nombreDemandado:
+                demandado?.nombreCompleto || '',
+
+            curpRfcDemandado:
+                demandado?.curpRfc || '',
+
+            idMateria:
+            materia.value,
+
+            descripcion:
+                referencia.value.trim()
+
+        };
+
+    }
+
+    // CONSULTAR API DE DUPLICIDAD
+
+    async function consultarDuplicidad(datos) {
+
+        const body = new URLSearchParams({
+
+            ...datos,
+
+            accion: 'buscar'
+
+        });
+
+        const respuesta = await fetch(
+
+            '../../api/oficialia/duplicidad',
+
+            {
+
+                method: 'POST',
+
+                credentials: 'same-origin',
+
+                cache: 'no-store',
+
+                headers: {
+
+                    'Content-Type':
+                        'application/x-www-form-urlencoded;charset=UTF-8',
+
+                    'Accept': 'application/json'
+
+                },
+
+                body: body.toString()
+
+            }
+
+        );
+
+        if (respuesta.status === 401) {
+
+            cerrarSesionExpirada();
+
+            throw new Error('La sesión ha expirado.');
+
+        }
+
+        if (typeof OficialiaValidation === 'undefined') {
+
+            throw new Error(
+                'No se pudieron cargar las validaciones.'
+            );
+
+        }
+
+        const resultado =
+            await OficialiaValidation.leerRespuestaJson(
+
+                respuesta,
+
+                'verificar duplicidades'
+
+            );
+
+        if (!respuesta.ok || !resultado.ok) {
+
+            throw new Error(
+
+                resultado.mensaje ||
+
+                resultado.error ||
+
+                'No fue posible verificar duplicidades.'
+
+            );
+
+        }
+
+        if (!Array.isArray(resultado.coincidencias)) {
+
+            throw new Error(
+                'La respuesta de duplicidad no es válida.'
+            );
+
+        }
+
+        return resultado;
+
+    }
+
+    // BLOQUEAR O DESBLOQUEAR FORMULARIO
+
+    function bloquearFormulario(bloquear) {
+
+        verificando = bloquear;
+
+        materia.disabled = bloquear;
+
+        tipoTramite.disabled = bloquear;
+
+        referencia.disabled = bloquear;
+
+        btnContinuar.disabled =
+            bloquear || !sesionValida || !pantallaLista;
+
+        btnContinuar.textContent =
+            bloquear ? 'Verificando...' : 'Continuar';
+
+    }
+
+    // GUARDAR DATOS TEMPORALMENTE
+
+    function guardarClasificacion(estadoDuplicidad) {
+
+        const datos = {
+
+            idMateria:
+            materia.value,
+
+            materia:
+            materia.selectedOptions[0].textContent,
+
+            idJuzgado:
+            idJuzgado,
+
+            juzgadoRecepcion:
+            juzgado.value,
+
+            tipoTramite:
+            tipoTramite.value,
+
+            fechaRecepcion:
+            fechaISO,
+
+            referencia:
+                referencia.value.trim(),
+
+            estadoDuplicidad:
+            estadoDuplicidad,
+
+            promovente:
+            promovente,
+
+            demandado:
+            demandado
+
+        };
+
+        sessionStorage.setItem(
+
+            'oficialia_demanda_borrador',
+
+            JSON.stringify(datos)
+
+        );
+
+    }
+
+    // AVANZAR A LA VISTA 08
+
+    function avanzarRevision(coincidencias) {
+
+        const estadoDuplicidad =
+
+            coincidencias.length > 0
+
+                ? 'PENDIENTE_REVISION'
+
+                : 'SIN_COINCIDENCIAS';
+
+        guardarClasificacion(estadoDuplicidad);
+
+        limpiarResultadosDuplicidad();
+
+        sessionStorage.setItem(
+
+            'oficialia_coincidencias_borrador',
+
+            JSON.stringify(coincidencias)
+
+        );
+
+        // VISTA 08 - REVISIÓN DE COINCIDENCIAS
+
+        location.href =
+            'revision-coincidencias.html';
+
+    }
+
+    // VERIFICAR DUPLICIDAD ANTES DE CONTINUAR
+
+    formulario.addEventListener(
+
+        'submit',
+
+        async function (evento) {
+
+            evento.preventDefault();
+
+            if (verificando) {
+
+                return;
+
+            }
+
+            limpiarMensaje();
+
+            if (!sesionValida || !pantallaLista) {
+
+                mostrarMensaje(
+                    'No se pudo verificar la sesión o cargar los datos.'
+                );
+
+                return;
+
+            }
+
+            if (!formulario.reportValidity()) {
+
+                return;
+
+            }
+
+            const datosConsulta = prepararConsulta();
+
+            const demandanteIdentificado =
+
+                datosConsulta.nombrePromovente.trim() !== '' ||
+
+                datosConsulta.curpRfcPromovente.trim() !== '';
+
+            const demandadoIdentificado =
+
+                datosConsulta.nombreDemandado.trim() !== '' ||
+
+                datosConsulta.curpRfcDemandado.trim() !== '';
+
+            if (!demandanteIdentificado &&
+                !demandadoIdentificado) {
+
+                mostrarMensaje(
+                    'Debe identificarse al menos una de las partes.'
+                );
+
+                return;
+
+            }
+
+            limpiarResultadosDuplicidad();
+
+            sessionStorage.removeItem(
+                'oficialia_demanda_borrador'
+            );
+
+            bloquearFormulario(true);
+
+            let navegando = false;
+
+            try {
+
+                const resultado =
+                    await consultarDuplicidad(
+                        datosConsulta
+                    );
+
+                const coincidencias =
+                    resultado.coincidencias;
+
+                // GUARDAR RESULTADOS Y ABRIR VISTA 08
+
+                avanzarRevision(coincidencias);
+
+                navegando = true;
+
+            } catch (error) {
+
+                mostrarMensaje(
+
+                    'No se pudo verificar la duplicidad: ' +
+                    error.message
+
+                );
+
+                console.error(error);
+
+            } finally {
+
+                if (!navegando) {
+
+                    bloquearFormulario(false);
+
+                }
+
+            }
+
+        }
+
+    );
+
+    // INVALIDAR VERIFICACIONES ANTERIORES
+
+    function invalidarClasificacion() {
+
+        sessionStorage.removeItem(
+            'oficialia_demanda_borrador'
+        );
+
+        limpiarResultadosDuplicidad();
+
+        limpiarMensaje();
+
+    }
+
+    formulario.addEventListener(
+
+        'input',
+
+        invalidarClasificacion
+
+    );
+
+    formulario.addEventListener(
+
+        'change',
+
+        invalidarClasificacion
+
+    );
+
+    // REGRESAR A LA VISTA 06
+
+    document.getElementById('btn-regresar')
+        .addEventListener('click', function (evento) {
+
+            if (verificando) {
+
+                evento.preventDefault();
+
+                return;
+
+            }
+
+            if (pantallaLista &&
+                materia.value &&
+                tipoTramite.value) {
+
+                guardarClasificacion(
+                    'PENDIENTE_VERIFICACION'
+                );
+
+            }
+
+            limpiarResultadosDuplicidad();
+
+        });
+
+    // CERRAR SESIÓN
+
+    document.getElementById(
+        'btn-cerrar-sesion'
+    ).addEventListener(
+
+        'click',
+
+        limpiarBorradores
+
+    );
+
+    // SEGUNDA INSTANCIA
+
+    document.getElementById('seg-instancia')
+        .addEventListener('click', function (evento) {
+
+            evento.preventDefault();
+
+            alert(
+                'El módulo de segunda instancia aún no está disponible.'
+            );
+
+        });
+
+    // INICIAR PANTALLA
+
+    async function iniciarPantalla() {
+
+        try {
+
+            inicializarCampos();
+
+            const sesionCorrecta =
+                await verificarSesion();
+
+            if (!sesionCorrecta) {
+
+                return;
+
+            }
+
+            promovente = leerBorrador(
+                'oficialia_promovente_borrador'
+            );
+
+            demandado = leerBorrador(
+                'oficialia_demandado_borrador'
+            );
+
+            if (!promovente) {
+
+                location.replace(
+                    'promovente.html'
+                );
+
+                return;
+
+            }
+
+            if (!demandado) {
+
+                location.replace(
+                    'demandado.html'
+                );
+
+                return;
+
+            }
+
+            configurarFecha();
+
+            await cargarMaterias();
+
+            recuperarClasificacion();
+
+            pantallaLista = true;
+
+            btnContinuar.disabled = false;
+
+        } catch (error) {
+
+            pantallaLista = false;
+
+            mostrarMensaje(error.message);
+
+            btnContinuar.disabled = true;
+
+            console.error(error);
+
+        }
+
+    }
+
+    iniciarPantalla();
+
+</script>
+
+</body>
+
+</html>

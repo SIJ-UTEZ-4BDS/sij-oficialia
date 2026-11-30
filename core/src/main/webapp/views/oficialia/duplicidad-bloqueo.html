@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>SIJ Morelos | Duplicidad confirmada</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link href="../../assets/css/oficialia-ui.css"
+          rel="stylesheet">
+
+</head>
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page">
+
+<div class="ofi-shell">
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+    <div class="ofi-main">
+
+        <div id="ofi-topbar-contenedor"></div>
+
+        <main class="ofi-content">
+
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+                <h1 class="ofi-title">
+                    Duplicidad confirmada
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Mismo asunto confirmado tras revisar identidad,
+                    materia y hechos
+                </p>
+
+                <section class="ofi-card ofi-promovente-card">
+
+                    <!-- ALERTA -->
+
+                    <div class="ofi-flujo-alerta ofi-flujo-alerta-error">
+
+                        <h3>
+
+                            No es posible continuar
+
+                        </h3>
+
+                        <p>
+
+                            El asunto ya está registrado en otro expediente.
+                            No generar otro expediente; registrar la revisión
+                            en auditoría.
+
+                        </p>
+
+                    </div>
+
+                    <!-- DATOS DEL REGISTRO PREVIO -->
+
+                    <div class="ofi-bloqueo-informacion">
+
+                        <h3>
+
+                            Juzgado con registro previo:
+
+                            <span id="juzgado-previo">
+                                Verificando...
+                            </span>
+
+                        </h3>
+
+                        <p>
+
+                            Folio protegido:
+
+                            <span id="folio-previo">—</span>
+
+                        </p>
+
+                    </div>
+
+                    <div id="mensaje-bloqueo"
+                         role="alert"
+                         hidden>
+                    </div>
+
+                    <!-- BOTONES -->
+
+                    <div class="ofi-promovente-actions">
+
+                        <button class="ofi-button"
+                                type="button"
+                                id="btn-volver"
+                                disabled>
+
+                            Volver a revisión
+
+                        </button>
+
+                        <button class="ofi-button"
+                                type="button"
+                                id="btn-bandeja"
+                                disabled>
+
+                            Ir a mi bandeja
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+
+<script>
+
+    let sesion = null;
+
+    const btnVolver =
+        document.getElementById('btn-volver');
+
+    const btnBandeja =
+        document.getElementById('btn-bandeja');
+
+    // REGRESAR A REVISION
+
+    btnVolver.addEventListener('click', () => {
+
+        if (!sesion) return;
+
+        // Se conserva el bloqueo hasta una nueva revisión.
+        // La decisión anterior permanece en auditoría.
+
+        location.href =
+            'revision-coincidencias.html';
+
+    });
+
+    // REGRESAR A BANDEJA
+
+    btnBandeja.addEventListener('click', () => {
+
+        if (!sesion) return;
+
+        FlujoOficialia.limpiar();
+
+        location.href =
+
+            sesion.rol === 'OPERADOR_OFICIALIA'
+
+                ? 'bandeja-capturista.html'
+
+                : 'expedientes.html';
+
+    });
+
+    // INICIAR PANTALLA
+
+    async function iniciarPantalla() {
+
+        try {
+
+            sesion =
+                await FlujoOficialia.iniciar();
+
+            if (!sesion) return;
+
+            const demanda =
+                FlujoOficialia.leer(
+                    'oficialia_demanda_borrador'
+                );
+
+            const decision =
+                FlujoOficialia.leer(
+                    'oficialia_duplicidad_decision'
+                );
+
+            const duplicidad =
+                FlujoOficialia.leer(
+                    'oficialia_duplicidad_confirmada'
+                );
+
+            if (!demanda ||
+                Number(demanda.idJuzgado) !==
+                Number(sesion.idJuzgado) ||
+                !duplicidad ||
+                decision !== 'BLOQUEADO') {
+
+                location.replace(
+                    'revision-coincidencias.html'
+                );
+
+                return;
+            }
+
+            document.getElementById(
+                'juzgado-previo'
+            ).textContent =
+
+                duplicidad.juzgado ||
+                'No disponible';
+
+            document.getElementById(
+                'folio-previo'
+            ).textContent =
+
+                FlujoOficialia.protegerFolio(
+                    duplicidad.folio
+                );
+
+            btnVolver.disabled = false;
+
+            btnBandeja.disabled = false;
+
+        } catch (error) {
+
+            FlujoOficialia.mostrarMensaje(
+                'mensaje-bloqueo',
+                error.message
+            );
+
+        }
+    }
+
+    iniciarPantalla();
+
+</script>
+
+</body>
+
+</html>

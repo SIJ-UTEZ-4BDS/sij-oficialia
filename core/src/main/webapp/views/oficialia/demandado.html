@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>SIJ Morelos | Identificación del demandado</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link href="../../assets/css/oficialia-ui.css"
+          rel="stylesheet">
+
+</head>
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-demandado-page">
+
+<div class="ofi-shell">
+
+    <!-- MENÚ LATERAL -->
+
+    <aside class="ofi-sidebar" aria-label="Menú de Oficialía">
+
+        <img class="ofi-logo"
+             src="../../assets/img/logo-morelos.png"
+             alt="Gobierno del Estado de Morelos">
+
+        <p class="ofi-section-label">OFICIALÍA</p>
+
+        <nav class="ofi-nav">
+
+            <a href="nueva-demanda.html"
+               aria-current="page">
+                <i class="bi bi-house-door"></i>
+                Demandas
+            </a>
+
+            <a href="expedientes.html">
+                <i class="bi bi-people"></i>
+                Expedientes
+            </a>
+
+            <a href="registro-parte2.html">
+                <i class="bi bi-bank"></i>
+                Mesas
+            </a>
+
+            <a href="#segunda-instancia" id="seg-instancia">
+                <i class="bi bi-link-45deg"></i>
+                Segunda instancia
+            </a>
+
+        </nav>
+
+        <!-- INFORMACIÓN DEL USUARIO -->
+
+        <div class="ofi-sidebar-footer">
+
+            <div class="ofi-secure-session">
+
+                <i class="bi bi-circle-fill"></i>
+                Sesión institucional segura
+
+            </div>
+
+            <div class="ofi-user">
+
+                <i class="bi bi-person"></i>
+
+                <div class="ofi-user-info">
+
+                    <strong id="ofi-usuario">
+                        Verificando sesión...
+                    </strong>
+
+                    <small id="ofi-rol"></small>
+
+                </div>
+
+            </div>
+
+            <a class="ofi-profile"
+               href="perfil.html">
+                Mi perfil
+            </a>
+
+            <a class="ofi-logout"
+               href="../../api/auth/logout">
+                Cerrar sesión
+            </a>
+
+        </div>
+
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <div class="ofi-main">
+
+        <header class="ofi-topbar">
+
+            <div class="ofi-breadcrumb">
+
+                <a href="panel.html">
+                    Sistema de gestión judicial
+                </a>
+
+                <span>/</span>
+
+                <span>Demandas</span>
+
+            </div>
+
+            <div class="ofi-right">
+
+                <span>Acceso restringido</span>
+
+                <i class="bi bi-bell"></i>
+
+                <span>MX</span>
+
+            </div>
+
+        </header>
+
+        <main class="ofi-content">
+
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+                <h1 class="ofi-title">
+                    Identificación del demandado
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Paso 3 de 8 · Datos conocidos del demandado
+                </p>
+
+                <!-- FORMULARIO -->
+
+                <section class="ofi-card ofi-promovente-card"
+                         aria-labelledby="titulo-demandado">
+
+                    <h2 id="titulo-demandado">
+
+                        Datos conocidos de la parte demandada
+
+                    </h2>
+
+                    <form id="form-demandado"
+                          autocomplete="off">
+
+                        <div class="ofi-campos">
+
+                            <!-- TIPO DE PERSONA -->
+
+                            <label for="tipoPersona">
+
+                                Tipo de persona
+
+                                <select id="tipoPersona"
+                                        name="tipoPersona">
+
+                                    <option value="">
+                                        Persona física / moral
+                                    </option>
+
+                                    <option value="FISICA">
+                                        Persona física
+                                    </option>
+
+                                    <option value="MORAL">
+                                        Persona moral
+                                    </option>
+
+                                </select>
+
+                            </label>
+
+                            <!-- NOMBRE -->
+
+                            <label for="nombreCompleto">
+
+                                Nombre / Razón social
+
+                                <input type="text"
+                                       id="nombreCompleto"
+                                       name="nombreCompleto"
+                                       maxlength="200"
+                                       placeholder="Si se conoce">
+
+                            </label>
+
+                            <!-- CURP / RFC -->
+
+                            <label for="curpRfc">
+
+                                CURP / RFC
+
+                                <input type="text"
+                                       id="curpRfc"
+                                       name="curpRfc"
+                                       maxlength="18"
+                                       placeholder="Si se conoce">
+
+                            </label>
+
+                            <!-- TELÉFONO -->
+
+                            <label for="telefono">
+
+                                Teléfono o contacto
+
+                                <input type="tel"
+                                       id="telefono"
+                                       name="telefono"
+                                       maxlength="20"
+                                       placeholder="Si se conoce">
+
+                            </label>
+
+                            <!-- CORREO ELECTRÓNICO -->
+
+                            <label for="correoElectronico">
+
+                                Correo electrónico
+
+                                <input type="email"
+                                       id="correoElectronico"
+                                       name="correoElectronico"
+                                       maxlength="150"
+                                       placeholder="Si se conoce">
+
+                            </label>
+
+                            <!-- DOMICILIO -->
+
+                            <label for="domicilio">
+
+                                Domicilio / referencia
+
+                                <input type="text"
+                                       id="domicilio"
+                                       name="domicilio"
+                                       maxlength="300"
+                                       placeholder="Si se conoce">
+
+                            </label>
+
+                        </div>
+
+                        <!-- INFORMACIÓN PARCIAL -->
+
+                        <div class="ofi-validacion-box">
+
+                            <h3>
+
+                                Información parcial permitida
+
+                            </h3>
+
+                            <p>
+
+                                El demandado puede ser desconocido.
+                                No exigir identificadores ni contacto
+                                que no se hayan proporcionado.
+
+                            </p>
+
+                        </div>
+
+                        <!-- BOTONES -->
+
+                        <div class="ofi-promovente-actions">
+
+                            <button class="ofi-button ofi-button-primary"
+                                    type="submit"
+                                    id="btn-continuar"
+                                    disabled>
+
+                                Continuar
+
+                            </button>
+
+                            <a class="ofi-button"
+                               href="promovente.html">
+
+                                Regresar
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script src="../../assets/js/oficialia/validaciones-oficialia.js"></script>
+
+<script>
+
+    const formulario =
+        document.getElementById('form-demandado');
+
+    const tipo = formulario.elements.tipoPersona;
+
+    const nombre = formulario.elements.nombreCompleto;
+
+    const identificador = formulario.elements.curpRfc;
+
+    const telefono = formulario.elements.telefono;
+
+    const correo = formulario.elements.correoElectronico;
+
+    const domicilio = formulario.elements.domicilio;
+
+    const botonContinuar =
+        document.getElementById('btn-continuar');
+
+    let sesionValida = false;
+
+    const registroAnonimo =
+        sessionStorage.getItem('ofiModalidad') === 'ANONIMA';
+
+    // VERIFICAR SESIÓN
+
+    async function verificarSesion() {
+
+        try {
+
+            const respuesta = await fetch(
+                '../../api/auth/session',
+                {
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                }
+            );
+
+            if (respuesta.status === 401) {
+
+                location.replace('../../index.html');
+
+                return;
+
+            }
+
+            if (!respuesta.ok) {
+
+                throw new Error('No se pudo verificar la sesión');
+
+            }
+
+            const sesion = await respuesta.json();
+
+            if (!sesion.ok) {
+
+                location.replace('../../index.html');
+
+                return;
+
+            }
+
+            document.getElementById('ofi-usuario').textContent =
+                sesion.nombreCompleto || 'Usuario institucional';
+
+            document.getElementById('ofi-rol').textContent =
+                sesion.rol || '';
+
+            sesionValida = true;
+
+            if (!sessionStorage.getItem(
+                'oficialia_promovente_borrador')) {
+
+                location.replace('promovente.html');
+
+                return;
+
+            }
+
+            recuperarBorrador();
+
+            botonContinuar.disabled = false;
+
+        } catch (error) {
+
+            document.getElementById('ofi-usuario').textContent =
+                'No se pudo verificar la sesión';
+
+            console.error(error);
+
+        }
+    }
+
+    // RECUPERAR BORRADOR
+
+    function recuperarBorrador() {
+
+        try {
+
+            const borrador = sessionStorage.getItem(
+                'oficialia_demandado_borrador'
+            );
+
+            if (!borrador) return;
+
+            const datos = JSON.parse(borrador);
+
+            tipo.value = datos.tipoPersona || '';
+
+            nombre.value = datos.nombreCompleto || '';
+
+            identificador.value = datos.curpRfc || '';
+
+            telefono.value = datos.telefono || '';
+
+            correo.value = datos.correoElectronico || '';
+
+            domicilio.value = datos.domicilio || '';
+
+        } catch (error) {
+
+            console.error(
+                'No se pudo recuperar el borrador:',
+                error
+            );
+
+        }
+    }
+
+    // VALIDACIONES
+
+    nombre.addEventListener('input', function () {
+
+        nombre.setCustomValidity('');
+
+    });
+
+    identificador.addEventListener('input', function () {
+
+        identificador.value =
+            identificador.value.toUpperCase();
+
+        identificador.setCustomValidity('');
+
+        tipo.setCustomValidity('');
+
+    });
+
+    tipo.addEventListener('change', function () {
+
+        tipo.setCustomValidity('');
+
+        identificador.setCustomValidity('');
+
+    });
+
+    telefono.addEventListener('input', function () {
+
+        telefono.setCustomValidity('');
+
+    });
+
+    // GUARDAR DATOS
+
+    formulario.addEventListener('submit', function (evento) {
+
+        evento.preventDefault();
+
+        if (!sesionValida) {
+
+            alert('No se pudo verificar la sesión.');
+
+            return;
+
+        }
+
+        const nombreCompleto = nombre.value.trim();
+
+        const curpRfc =
+            identificador.value.trim().toUpperCase();
+
+        const telefonoCapturado = telefono.value.trim();
+
+        const correoCapturado = correo.value.trim();
+
+        const domicilioCapturado = domicilio.value.trim();
+
+        // VALIDAR IDENTIFICACIÓN EN REGISTROS ANÓNIMOS
+
+        if (registroAnonimo && !nombreCompleto) {
+
+            nombre.setCustomValidity(
+                'En un registro anónimo debes identificar al demandado.'
+            );
+
+        } else {
+
+            nombre.setCustomValidity('');
+
+        }
+
+        // VALIDAR CURP O RFC SI SE PROPORCIONA
+
+        if (curpRfc) {
+
+            if (!tipo.value) {
+
+                tipo.setCustomValidity(
+                    'Selecciona el tipo de persona.'
+                );
+
+            } else {
+
+                tipo.setCustomValidity('');
+
+                if (typeof OficialiaValidation === 'undefined') {
+
+                    alert('No se pudieron cargar las validaciones.');
+
+                    return;
+
+                }
+
+                const validacion =
+                    OficialiaValidation.validarIdentificador(
+                        curpRfc,
+                        tipo.value
+                    );
+
+                identificador.setCustomValidity(
+                    validacion.mensaje || ''
+                );
+
+            }
+
+        } else {
+
+            tipo.setCustomValidity('');
+
+            identificador.setCustomValidity('');
+
+        }
+
+        // VALIDAR TELÉFONO SI SE PROPORCIONA
+
+        const telefonoNormalizado =
+            telefonoCapturado.replace(/[\s()-]/g, '');
+
+        if (telefonoCapturado &&
+            !/^\d{10}$/.test(telefonoNormalizado)) {
+
+            telefono.setCustomValidity(
+                'Ingresa un teléfono válido de 10 dígitos.'
+            );
+
+        } else {
+
+            telefono.setCustomValidity('');
+
+        }
+
+        if (!formulario.reportValidity()) {
+
+            return;
+
+        }
+
+        // DATOS DEL DEMANDADO
+
+        const datosDemandado = {
+
+            tipoPersona: tipo.value,
+
+            nombreCompleto: nombreCompleto,
+
+            curpRfc: curpRfc,
+
+            telefono: telefonoCapturado,
+
+            correoElectronico: correoCapturado,
+
+            domicilio: domicilioCapturado,
+
+            contacto: {
+
+                telefono: telefonoCapturado,
+
+                correoElectronico: correoCapturado
+
+            },
+
+            desconocido: !nombreCompleto && !curpRfc
+
+        };
+
+        sessionStorage.setItem(
+            'oficialia_demandado_borrador',
+            JSON.stringify(datosDemandado)
+        );
+
+        location.href = 'datos-demanda.html';
+
+    });
+
+    // SEGUNDA INSTANCIA
+
+    document.getElementById('seg-instancia')
+        .addEventListener('click', function (evento) {
+
+            evento.preventDefault();
+
+            alert(
+                'El módulo de segunda instancia aún no está disponible.'
+            );
+
+        });
+
+    verificarSesion();
+
+</script>
+
+</body>
+
+</html>

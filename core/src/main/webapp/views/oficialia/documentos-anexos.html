@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>SIJ Morelos | Documentos y anexos</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link href="../../assets/css/oficialia-ui.css"
+          rel="stylesheet">
+
+    <link href="../../assets/css/registro-final.css"
+          rel="stylesheet">
+
+</head>
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page">
+
+<div class="ofi-shell">
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+    <div class="ofi-main">
+
+        <div id="ofi-topbar-contenedor"></div>
+
+        <main class="ofi-content">
+
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+                <h1 class="ofi-title">
+                    Documentos y anexos
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Paso 6 de 8 · Adjuntar documentación después de validar coincidencias
+                </p>
+
+                <section class="ofi-card ofi-promovente-card">
+
+                    <h2>Adjuntar documentación</h2>
+
+                    <div class="ofi-final-alerta">
+
+                        <h3>Carga de archivos</h3>
+
+                        <p>
+                            Tras revisar que no es la misma demanda,
+                            se pueden escanear y adjuntar oficios,
+                            comprobantes y evidencias.
+                        </p>
+
+                    </div>
+
+                    <div class="ofi-final-carga">
+
+                        <div id="zona-archivos"
+                             class="ofi-final-zona"
+                             role="button"
+                             tabindex="0">
+
+                            Arrastra aquí un PDF o selecciona un archivo
+
+                        </div>
+
+                        <input type="file"
+                               id="input-archivos"
+                               accept=".pdf,application/pdf"
+                               multiple
+                               hidden>
+
+                        <button class="ofi-button"
+                                id="btn-seleccionar"
+                                type="button"
+                                disabled>
+
+                            Seleccionar archivo
+
+                        </button>
+
+                    </div>
+
+                    <p id="contador-documentos"
+                       class="ofi-final-nota">
+
+                        Documentos añadidos: ninguno
+
+                    </p>
+
+                    <div id="lista-documentos"></div>
+
+                    <div id="mensaje-final"
+                         role="status"
+                         hidden></div>
+
+                    <div class="ofi-final-actions">
+
+                        <button class="ofi-button ofi-button-primary"
+                                id="btn-continuar"
+                                type="button"
+                                disabled>
+
+                            Continuar
+
+                        </button>
+
+                        <a class="ofi-button"
+                           href="revision-coincidencias.html">
+
+                            Regresar
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+<script src="../../assets/js/oficialia/registro-final.js"></script>
+
+<script>
+
+    let demanda = null;
+
+    let archivos = [];
+
+    let procesando = false;
+
+    const entrada =
+        document.getElementById('input-archivos');
+
+    const zona =
+        document.getElementById('zona-archivos');
+
+    const btnSeleccionar =
+        document.getElementById('btn-seleccionar');
+
+    const btnContinuar =
+        document.getElementById('btn-continuar');
+
+    const MAX_ARCHIVOS = 10;
+
+    const MAX_ARCHIVO = 10 * 1024 * 1024;
+
+    const MAX_TOTAL = 50 * 1024 * 1024;
+
+    function mostrarArchivos() {
+
+        const lista =
+            document.getElementById('lista-documentos');
+
+        lista.replaceChildren();
+
+        document.getElementById(
+            'contador-documentos'
+        ).textContent = archivos.length
+
+            ? 'Documentos añadidos: ' + archivos.length
+
+            : 'Documentos añadidos: ninguno';
+
+        archivos.forEach((archivo, indice) => {
+
+            const fila =
+                document.createElement('div');
+
+            fila.className = 'ofi-final-archivo';
+
+            const icono =
+                document.createElement('i');
+
+            icono.className =
+                'bi bi-file-earmark-pdf';
+
+            const informacion =
+                document.createElement('div');
+
+            informacion.className =
+                'ofi-final-archivo-info';
+
+            const nombre =
+                document.createElement('strong');
+
+            nombre.textContent = archivo.name;
+
+            const tamano =
+                document.createElement('small');
+
+            tamano.textContent =
+                (archivo.size / 1024 / 1024)
+                    .toFixed(2) + ' MB';
+
+            informacion.append(nombre, tamano);
+
+            const eliminar =
+                document.createElement('button');
+
+            eliminar.type = 'button';
+
+            eliminar.className =
+                'ofi-final-eliminar';
+
+            eliminar.textContent = 'Eliminar';
+
+            eliminar.addEventListener('click', () => {
+
+                if (procesando) return;
+
+                archivos.splice(indice, 1);
+
+                mostrarArchivos();
+
+            });
+
+            fila.append(
+                icono,
+                informacion,
+                eliminar
+            );
+
+            lista.appendChild(fila);
+
+        });
+
+    }
+
+    async function agregarArchivos(nuevos) {
+
+        if (!demanda || procesando) return;
+
+        procesando = true;
+
+        btnContinuar.disabled = true;
+
+        RegistroFinal.ocultarMensaje();
+
+        try {
+
+            for (const archivo of nuevos) {
+
+                const firma =
+                    await archivo.slice(0, 5).text();
+
+                if (
+                    !archivo.name.toLowerCase()
+                        .endsWith('.pdf') ||
+                    firma !== '%PDF-'
+                ) {
+
+                    RegistroFinal.mensaje(
+                        'Solo se permiten documentos PDF.'
+                    );
+
+                    continue;
+
+                }
+
+                if (archivo.size > MAX_ARCHIVO) {
+
+                    RegistroFinal.mensaje(
+                        'El archivo supera los 10 MB.'
+                    );
+
+                    continue;
+
+                }
+
+                if (archivos.length >= MAX_ARCHIVOS) {
+
+                    RegistroFinal.mensaje(
+                        'Se permiten hasta 10 documentos.'
+                    );
+
+                    break;
+
+                }
+
+                const repetido = archivos.some(item =>
+
+                    item.name === archivo.name &&
+                    item.size === archivo.size &&
+                    item.lastModified === archivo.lastModified
+
+                );
+
+                if (repetido) {
+
+                    RegistroFinal.mensaje(
+                        'El documento ya fue añadido.'
+                    );
+
+                    continue;
+
+                }
+
+                const total = archivos.reduce(
+                    (suma, item) => suma + item.size,
+                    0
+                );
+
+                if (total + archivo.size > MAX_TOTAL) {
+
+                    RegistroFinal.mensaje(
+                        'Se superó el límite total de 50 MB.'
+                    );
+
+                    continue;
+
+                }
+
+                archivos.push(archivo);
+
+            }
+
+            mostrarArchivos();
+
+        } catch (error) {
+
+            RegistroFinal.mensaje(
+                'No fue posible leer los documentos.'
+            );
+
+        } finally {
+
+            procesando = false;
+
+            btnContinuar.disabled = false;
+
+        }
+
+    }
+
+    btnSeleccionar.addEventListener('click', () => {
+
+        if (demanda) entrada.click();
+
+    });
+
+    zona.addEventListener('click', () => {
+
+        if (demanda) entrada.click();
+
+    });
+
+    zona.addEventListener('keydown', evento => {
+
+        if (evento.key === 'Enter' ||
+            evento.key === ' ') {
+
+            evento.preventDefault();
+
+            if (demanda) entrada.click();
+
+        }
+
+    });
+
+    entrada.addEventListener('change', async () => {
+
+        await agregarArchivos(
+            Array.from(entrada.files)
+        );
+
+        entrada.value = '';
+
+    });
+
+    zona.addEventListener('dragover', evento => {
+
+        evento.preventDefault();
+
+        if (demanda) zona.classList.add('activa');
+
+    });
+
+    zona.addEventListener('dragleave', () => {
+
+        zona.classList.remove('activa');
+
+    });
+
+    zona.addEventListener('drop', async evento => {
+
+        evento.preventDefault();
+
+        zona.classList.remove('activa');
+
+        await agregarArchivos(
+            Array.from(evento.dataTransfer.files)
+        );
+
+    });
+
+    btnContinuar.addEventListener('click', () => {
+
+        if (!demanda || procesando) return;
+
+        try {
+
+            RegistroFinal.guardarSeleccion(
+                demanda,
+                archivos
+            );
+
+            RegistroFinal.invalidarRevision();
+
+            location.href =
+                'revision-solicitud.html';
+
+        } catch (error) {
+
+            RegistroFinal.mensaje(
+                'No fue posible conservar la selección.'
+            );
+
+        }
+
+    });
+
+    async function iniciarPantalla() {
+
+        try {
+
+            demanda =
+                await RegistroFinal.iniciarTramite();
+
+            if (!demanda) return;
+
+            btnSeleccionar.disabled = false;
+
+            btnContinuar.disabled = false;
+
+            mostrarArchivos();
+
+        } catch (error) {
+
+            RegistroFinal.mensaje(error.message);
+
+        }
+
+    }
+
+    iniciarPantalla();
+
+</script>
+
+</body>
+</html>

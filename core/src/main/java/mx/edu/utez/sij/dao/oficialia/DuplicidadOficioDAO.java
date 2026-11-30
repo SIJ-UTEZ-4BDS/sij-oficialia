@@ -247,38 +247,66 @@ public class DuplicidadOficioDAO {
             int idJuzgado) throws SQLException {
 
         validarTablaAuditoria(conn);
+
         List<Map<String, Object>> eventos = new ArrayList<>();
+
         String sql = """
-            SELECT a.campo_modificado, a.valor_nuevo, a.fecha_hora,
-                   u.nombre_completo
-            FROM auditoria_historial a
-            LEFT JOIN usuarios u
-                ON CAST(u.id_usuario AS CHAR) = a.usuario_responsable
-            WHERE a.modulo_origen = ?
-              AND a.campo_modificado LIKE 'DUPLICIDAD_%'
-            ORDER BY a.fecha_hora DESC
-            """;
+        SELECT a.campo_modificado,
+               a.valor_nuevo,
+               a.fecha_hora,
+               u.nombre_completo
+        FROM auditoria_historial a
+        LEFT JOIN usuarios u
+            ON CAST(u.id_usuario AS CHAR CHARACTER SET utf8mb4)
+                COLLATE utf8mb4_unicode_ci
+            = CONVERT(a.usuario_responsable USING utf8mb4)
+                COLLATE utf8mb4_unicode_ci
+        WHERE a.modulo_origen = ?
+          AND a.campo_modificado LIKE 'DUPLICIDAD_%'
+        ORDER BY a.fecha_hora DESC
+        """;
+
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setString(1, moduloJuzgado(idJuzgado));
+
             try (ResultSet rs = ps.executeQuery()) {
+
                 while (rs.next()) {
-                    JsonObject detalle = parsearEvento(rs.getString("valor_nuevo"));
+
+                    JsonObject detalle =
+                            parsearEvento(rs.getString("valor_nuevo"));
+
                     Map<String, Object> evento = new HashMap<>();
-                    evento.put("accion", rs.getString("campo_modificado"));
+
+                    evento.put("accion",
+                            rs.getString("campo_modificado"));
+
                     evento.put("folioRegistrado",
                             texto(detalle, "folioRegistrado"));
+
                     evento.put("cantidadCoincidencias",
                             numero(detalle, "cantidadCoincidencias"));
+
                     evento.put("cantidadSimilitudes",
                             numero(detalle, "cantidadSimilitudes"));
-                    evento.put("criterios", textoCriterios(detalle));
-                    evento.put("responsable", rs.getString("nombre_completo"));
+
+                    evento.put("criterios",
+                            textoCriterios(detalle));
+
+                    evento.put("responsable",
+                            rs.getString("nombre_completo"));
+
                     Timestamp fecha = rs.getTimestamp("fecha_hora");
-                    evento.put("fecha", fecha == null ? "" : fecha.toString());
+
+                    evento.put("fecha",
+                            fecha == null ? "" : fecha.toString());
+
                     eventos.add(evento);
                 }
             }
         }
+
         return eventos;
     }
 
@@ -480,7 +508,9 @@ public class DuplicidadOficioDAO {
         }
 
         if (!criterios.contains("PROMOVENTE")
-                && !criterios.contains("DEMANDADO")) {
+                && !criterios.contains("DEMANDADO")
+                && !criterios.contains("RFC")) {
+
             return Collections.emptyList();
         }
         return criterios;
@@ -511,7 +541,13 @@ public class DuplicidadOficioDAO {
 
     private boolean coincideRfc(String rfc, List<String> rfcs) {
         String normalizado = normalizarRfc(rfc);
-        return !normalizado.isBlank() && rfcs.contains(normalizado);
+        if (normalizado.isBlank()
+                || "XAXX010101000".equals(normalizado)
+                || "XEXX010101000".equals(normalizado)) {
+            return false;
+        }
+
+        return rfcs.contains(normalizado);
     }
 
     private boolean similitudDescripcion(String a, String b) {
@@ -740,7 +776,7 @@ public class DuplicidadOficioDAO {
     }
 
     private static String normalizarRfc(String rfc) {
-        return valor(rfc).replaceAll("[^A-Za-z0-9]", "")
+        return valor(rfc).replaceAll("[^A-Za-z0-9Ññ&]", "")
                 .toUpperCase(Locale.ROOT);
     }
 

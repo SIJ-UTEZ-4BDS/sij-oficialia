@@ -111,6 +111,15 @@ public class OficioMesaServlet extends HttpServlet {
 
             String accion = req.getParameter("accion");
 
+            if ("resumen".equals(accion)) {
+                Map<String, Object> respuesta = new HashMap<>();
+                respuesta.put("ok", true);
+                respuesta.put("resumen", dao.consultarResumen(idJuzgado));
+                mx.edu.utez.sij.core.util.JsonResponseUtil.sendJson(
+                        resp, HttpServletResponse.SC_OK, respuesta);
+                return;
+            }
+
             if ("materias".equals(accion)) {
                 Map<String, Object> respuesta = new HashMap<>();
                 respuesta.put("ok", true);
@@ -495,17 +504,47 @@ public class OficioMesaServlet extends HttpServlet {
         String rfcPromovente = obtenerTexto(promovente, "curpRfc");
         String nombreDemandado = obtenerTexto(demandado, "nombreCompleto");
 
-        if (nombreDemandado.isBlank()) {
+        if (anonima && nombreDemandado.isBlank()) {
             throw new IllegalArgumentException(
-                    "El nombre del demandado es obligatorio.");
+                    "El nombre del demandado es obligatorio en una denuncia anónima.");
         }
+
         if (!anonima && nombrePromovente.isBlank()) {
             throw new IllegalArgumentException(
-                    "El nombre del promovente es obligatorio si no se registra anónimamente.");
+                    "El nombre del demandante es obligatorio.");
         }
-        if (anonima && (!nombrePromovente.isBlank() || !rfcPromovente.isBlank())) {
+
+        if (!anonima && rfcPromovente.isBlank()) {
             throw new IllegalArgumentException(
-                    "Los datos del promovente deben omitirse cuando la denuncia sea anónima.");
+                    "El CURP o RFC del demandante es obligatorio.");
+        }
+
+        if (!anonima && (
+                "XAXX010101000".equalsIgnoreCase(rfcPromovente)
+                || "XEXX010101000".equalsIgnoreCase(rfcPromovente))) {
+            throw new IllegalArgumentException(
+                    "No se permite un RFC genérico para identificar al demandante.");
+        }
+
+        if (!anonima) {
+            String tipoPersona = obtenerTexto(promovente, "tipoPersona");
+
+            if (tipoPersona.isBlank()) {
+                throw new IllegalArgumentException(
+                        "El tipo de persona del demandante es obligatorio.");
+            }
+
+            if (!mx.edu.utez.sij.dao.oficialia.ValidacionDatosOficialia
+                    .identificadorValido(rfcPromovente, tipoPersona)) {
+                throw new IllegalArgumentException(
+                        "El CURP o RFC del demandante no es válido.");
+            }
+        }
+
+        if (anonima && (!nombrePromovente.isBlank()
+                || !rfcPromovente.isBlank())) {
+            throw new IllegalArgumentException(
+                    "Los datos del demandante deben omitirse cuando la denuncia sea anónima.");
         }
     }
 

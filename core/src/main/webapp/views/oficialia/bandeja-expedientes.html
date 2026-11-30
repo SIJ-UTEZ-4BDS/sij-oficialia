@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>SIJ Morelos | Bandeja de expedientes</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link href="../../assets/css/oficialia-ui.css"
+          rel="stylesheet">
+
+    <link href="../../assets/css/registro-final.css"
+          rel="stylesheet">
+
+</head>
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page">
+
+<div class="ofi-shell">
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+    <div class="ofi-main">
+
+        <div id="ofi-topbar-contenedor"></div>
+
+        <main class="ofi-content">
+
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+                <h1 class="ofi-title">
+                    Bandeja de expedientes
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Consulta limitada a los expedientes de su propio juzgado
+                </p>
+
+                <section class="ofi-card ofi-promovente-card">
+
+                    <div class="ofi-final-bandeja-header">
+
+                        <h2>Mis expedientes</h2>
+
+                        <a class="ofi-button ofi-button-primary"
+                           href="nueva-demanda.html">
+
+                            Nuevo registro
+
+                        </a>
+
+                    </div>
+
+                    <div id="buscador"
+                         class="ofi-campos"
+                         hidden>
+
+                        <label>
+
+                            Buscar expediente
+
+                            <input type="search"
+                                   id="busqueda"
+                                   autocomplete="off"
+                                   placeholder="Expediente, materia, estado o mesa">
+
+                        </label>
+
+                    </div>
+
+                    <div class="ofi-final-tabla-contenedor">
+
+                        <table class="ofi-final-tabla">
+
+                            <thead>
+
+                            <tr>
+
+                                <th>Expediente</th>
+
+                                <th>Materia</th>
+
+                                <th>Estado</th>
+
+                                <th>Mesa</th>
+
+                            </tr>
+
+                            </thead>
+
+                            <tbody id="tabla-expedientes">
+
+                            <tr>
+
+                                <td colspan="4">
+
+                                    Cargando expedientes...
+
+                                </td>
+
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div id="mensaje-final"
+                         role="alert"
+                         hidden></div>
+
+                    <div class="ofi-final-actions">
+
+                        <button class="ofi-button ofi-button-primary"
+                                id="btn-detalle"
+                                type="button"
+                                disabled>
+
+                            Ver detalle
+
+                        </button>
+
+                        <button class="ofi-button"
+                                id="btn-buscar"
+                                type="button">
+
+                            Buscar expediente
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<dialog id="modal-expediente"
+        class="ofi-final-dialog">
+
+    <h2>Detalle del expediente</h2>
+
+    <div id="contenido-detalle"
+         class="ofi-final-detalle"></div>
+
+    <div class="ofi-final-actions">
+
+        <button class="ofi-button"
+                id="btn-cerrar"
+                type="button">
+
+            Cerrar
+
+        </button>
+
+    </div>
+
+</dialog>
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+<script src="../../assets/js/oficialia/registro-final.js"></script>
+
+<script>
+
+    let expedientes = [];
+
+    let seleccionado = null;
+
+    const tabla =
+        document.getElementById('tabla-expedientes');
+
+    const buscador =
+        document.getElementById('buscador');
+
+    const busqueda =
+        document.getElementById('busqueda');
+
+    const btnDetalle =
+        document.getElementById('btn-detalle');
+
+    function mostrarMensajeTabla(texto) {
+
+        tabla.replaceChildren();
+
+        const fila = document.createElement('tr');
+
+        const celda = document.createElement('td');
+
+        celda.colSpan = 4;
+
+        celda.textContent = texto;
+
+        fila.appendChild(celda);
+
+        tabla.appendChild(fila);
+
+    }
+
+    function mostrarTabla() {
+
+        tabla.replaceChildren();
+
+        seleccionado = null;
+
+        btnDetalle.disabled = true;
+
+        const filtro =
+            busqueda.value.trim().toLowerCase();
+
+        const resultados = expedientes.filter(item => {
+
+            const texto = [
+
+                item.numeroExpediente,
+                item.folio,
+                item.materia,
+                item.estatus,
+                item.mesa
+
+            ].join(' ').toLowerCase();
+
+            return texto.includes(filtro);
+
+        });
+
+        if (!resultados.length) {
+
+            mostrarMensajeTabla(
+                'No se encontraron expedientes.'
+            );
+
+            return;
+
+        }
+
+        resultados.forEach(item => {
+
+            const fila =
+                document.createElement('tr');
+
+            fila.className = 'seleccionable';
+
+            fila.tabIndex = 0;
+
+            const valores = [
+
+                item.numeroExpediente ||
+                item.folio,
+
+                item.materia,
+
+                item.estatus,
+
+                item.mesa || 'Sin asignar'
+
+            ];
+
+            valores.forEach(valor => {
+
+                const celda =
+                    document.createElement('td');
+
+                celda.textContent =
+                    valor || 'No disponible';
+
+                fila.appendChild(celda);
+
+            });
+
+            function seleccionar() {
+
+                seleccionado = item;
+
+                tabla.querySelectorAll('tr')
+                    .forEach(elemento => {
+
+                        elemento.classList.remove(
+                            'seleccionada'
+                        );
+
+                    });
+
+                fila.classList.add('seleccionada');
+
+                btnDetalle.disabled = false;
+
+            }
+
+            fila.addEventListener(
+                'click',
+                seleccionar
+            );
+
+            fila.addEventListener('keydown', evento => {
+
+                if (
+                    evento.key === 'Enter' ||
+                    evento.key === ' '
+                ) {
+
+                    evento.preventDefault();
+
+                    seleccionar();
+
+                }
+
+            });
+
+            fila.addEventListener(
+                'dblclick',
+                () => {
+
+                    seleccionar();
+
+                    mostrarDetalle();
+
+                }
+            );
+
+            tabla.appendChild(fila);
+
+        });
+
+    }
+
+    function mostrarDetalle() {
+
+        if (!seleccionado) return;
+
+        const detalle =
+            document.getElementById('contenido-detalle');
+
+        detalle.replaceChildren();
+
+        const campos = [
+
+            [
+                'Expediente',
+                seleccionado.numeroExpediente ||
+                seleccionado.folio
+            ],
+
+            ['Materia', seleccionado.materia],
+
+            ['Estado', seleccionado.estatus],
+
+            ['Mesa asignada', seleccionado.mesa],
+
+            ['Fecha de registro', seleccionado.fecha],
+
+            ['Capturista', seleccionado.capturista],
+
+            ['Descripción', seleccionado.descripcion]
+
+        ];
+
+        campos.forEach(([etiqueta, valor]) => {
+
+            const parrafo =
+                document.createElement('p');
+
+            const titulo =
+                document.createElement('strong');
+
+            titulo.textContent = etiqueta + ': ';
+
+            parrafo.appendChild(titulo);
+
+            parrafo.appendChild(
+                document.createTextNode(
+                    String(valor || 'No disponible')
+                )
+            );
+
+            detalle.appendChild(parrafo);
+
+        });
+
+        document.getElementById(
+            'modal-expediente'
+        ).showModal();
+
+    }
+
+    btnDetalle.addEventListener(
+        'click',
+        mostrarDetalle
+    );
+
+    document.getElementById('btn-cerrar')
+        .addEventListener('click', () => {
+
+            document.getElementById(
+                'modal-expediente'
+            ).close();
+
+        });
+
+    document.getElementById('btn-buscar')
+        .addEventListener('click', () => {
+
+            buscador.hidden = !buscador.hidden;
+
+            if (!buscador.hidden) {
+
+                busqueda.focus();
+
+            } else {
+
+                busqueda.value = '';
+
+                mostrarTabla();
+
+            }
+
+        });
+
+    busqueda.addEventListener(
+        'input',
+        mostrarTabla
+    );
+
+    async function iniciarPantalla() {
+
+        try {
+
+            const sesion =
+                await FlujoOficialia.iniciar();
+
+            if (!sesion) return;
+
+            RegistroFinal.activarExpedientes();
+
+            expedientes =
+                await RegistroFinal.consultarExpedientes();
+
+            mostrarTabla();
+
+        } catch (error) {
+
+            mostrarMensajeTabla(
+                'No fue posible cargar los expedientes.'
+            );
+
+            RegistroFinal.mensaje(error.message);
+
+        }
+
+    }
+
+    iniciarPantalla();
+
+</script>
+
+</body>
+</html>

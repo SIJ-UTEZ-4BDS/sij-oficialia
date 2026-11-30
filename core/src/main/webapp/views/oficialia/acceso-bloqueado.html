@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SIJ Morelos | Acceso bloqueado</title>
+    <link rel="stylesheet" href="../../assets/css/oficialia-ui.css">
+    <style>
+        .bloqueo-aviso {
+            padding: 16px 18px;
+            border-radius: 8px;
+            background: #fbece9;
+            margin-bottom: 22px;
+        }
+
+        .bloqueo-aviso h2 {
+            margin: 0 0 8px;
+            color: #a92723;
+            font-size: 16px;
+        }
+
+        .bloqueo-aviso p {
+            margin: 0;
+        }
+
+        .ofi-card .bloqueo-contador {
+            color: #4a5d45;
+            font-size: 34px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.2;
+            margin: 0 0 24px;
+        }
+    </style>
+</head>
+<body class="ofi-page">
+<div class="ofi-shell">
+    <aside class="ofi-sidebar" aria-label="Identidad institucional">
+        <img class="ofi-logo" src="../../assets/img/logo-morelos.png"
+             alt="Gobierno del Estado de Morelos">
+        <p class="ofi-section-label">OFICIALÍA</p>
+    </aside>
+
+    <div>
+        <header class="ofi-topbar">
+            <div>Sistema de gestión judicial / Seguridad</div>
+            <span class="ofi-right">Acceso restringido · MX</span>
+        </header>
+
+        <main class="ofi-content">
+            <div class="ofi-container">
+                <p class="ofi-eyebrow">SIJ MORELOS / OFICIALÍA DE PARTES</p>
+                <h1 class="ofi-title">Acceso bloqueado</h1>
+                <p class="ofi-subtitle">Seguridad institucional · Cuenta suspendida temporalmente</p>
+
+                <section class="ofi-card" aria-labelledby="titulo-bloqueo">
+                    <div class="bloqueo-aviso">
+                        <h2 id="titulo-bloqueo">Cuenta temporalmente bloqueada</h2>
+                        <p id="mensaje-bloqueo" role="status">
+                            Se registraron tres intentos incorrectos. Podrás volver a
+                            intentar cuando termine el bloqueo.
+                        </p>
+                    </div>
+
+                    <p id="contador" class="bloqueo-contador" role="timer"
+                       aria-label="Tiempo restante">—</p>
+
+                    <div class="ofi-actions">
+                        <a class="ofi-button" href="../../index.html">Volver al inicio</a>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    const claveBloqueo = 'sij_acceso_bloqueado_hasta';
+    const vence = Number(sessionStorage.getItem(claveBloqueo));
+    const contador = document.getElementById('contador');
+    const mensaje = document.getElementById('mensaje-bloqueo');
+
+    function actualizarContador() {
+        const segundos = Math.max(0, Math.ceil((vence - Date.now()) / 1000));
+        const horas = Math.floor(segundos / 3600);
+        const minutos = Math.floor((segundos % 3600) / 60);
+        const restantes = segundos % 60;
+
+        contador.textContent = [horas, minutos, restantes]
+            .map(valor => String(valor).padStart(2, '0'))
+            .join(':');
+
+        if (segundos === 0) {
+            sessionStorage.removeItem(claveBloqueo);
+            mensaje.textContent = 'El tiempo de espera terminó. Vuelve al inicio para intentar entrar.';
+            return false;
+        }
+        return true;
+    }
+
+    if (!Number.isFinite(vence) || vence <= 0) {
+        location.replace('../../index.html');
+    } else if (actualizarContador()) {
+        const intervalo = setInterval(() => {
+            if (!actualizarContador()) clearInterval(intervalo);
+        }, 1000);
+    }
+</script>
+</body>
+</html>

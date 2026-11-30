@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>SIJ Morelos | Expediente generado</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link href="../../assets/css/oficialia-ui.css"
+          rel="stylesheet">
+
+    <link href="../../assets/css/registro-final.css"
+          rel="stylesheet">
+
+</head>
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page">
+
+<div class="ofi-shell">
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+    <div class="ofi-main">
+
+        <div id="ofi-topbar-contenedor"></div>
+
+        <main class="ofi-content">
+
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+                <h1 class="ofi-title">
+                    Expediente generado
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Resultado · Demanda procedente y registrada
+                </p>
+
+                <section class="ofi-card ofi-promovente-card">
+
+                    <div id="alerta-registro"
+                         class="ofi-final-alerta">
+
+                        <h3 id="titulo-registro">
+
+                            Verificando registro...
+
+                        </h3>
+
+                        <p id="texto-registro">
+
+                            Consultando la información
+                            del expediente.
+
+                        </p>
+
+                    </div>
+
+                    <div class="ofi-campos">
+
+                        <label>
+
+                            Folio de solicitud
+
+                            <input type="text"
+                                   id="folio"
+                                   readonly>
+
+                        </label>
+
+                        <label>
+
+                            N.º de expediente
+
+                            <input type="text"
+                                   id="expediente"
+                                   readonly>
+
+                        </label>
+
+                        <label>
+
+                            Materia
+
+                            <input type="text"
+                                   id="materia"
+                                   readonly>
+
+                        </label>
+
+                        <label>
+
+                            Mesa asignada
+
+                            <input type="text"
+                                   id="mesa"
+                                   readonly>
+
+                        </label>
+
+                    </div>
+
+                    <p class="ofi-final-nota">
+
+                        Papeleta institucional de media hoja.
+                        Generación del acuse pendiente de integrar.
+
+                    </p>
+
+                    <div id="mensaje-final"
+                         role="alert"
+                         hidden></div>
+
+                    <div class="ofi-final-actions">
+
+                        <button class="ofi-button ofi-button-primary"
+                                id="btn-acuse"
+                                type="button"
+                                disabled>
+
+                            Ver acuse
+
+                        </button>
+
+                        <button class="ofi-button"
+                                id="btn-expediente"
+                                type="button"
+                                disabled>
+
+                            Ver expediente
+
+                        </button>
+
+                        <a class="ofi-button"
+                           href="bandeja-expedientes.html">
+
+                            Ir a expedientes
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+<script src="../../assets/js/oficialia/registro-final.js"></script>
+
+<script>
+
+    let expedienteActual = null;
+
+    async function iniciarPantalla() {
+
+        try {
+
+            const sesion =
+                await FlujoOficialia.iniciar();
+
+            if (!sesion) return;
+
+            RegistroFinal.activarExpedientes();
+
+            const resultado = RegistroFinal.leer(
+                'oficialia_resultado_registro'
+            );
+
+            if (!resultado || !resultado.folio) {
+
+                throw new Error(
+                    'Todavía no existe un expediente ' +
+                    'confirmado por el servidor.'
+                );
+
+            }
+
+            const expedientes =
+                await RegistroFinal.consultarExpedientes();
+
+            expedienteActual = expedientes.find(item =>
+
+                item.folio === resultado.folio
+
+            );
+
+            if (!expedienteActual) {
+
+                throw new Error(
+                    'No se encontró el expediente ' +
+                    'en el juzgado actual.'
+                );
+
+            }
+
+            document.getElementById(
+                'alerta-registro'
+            ).className =
+                'ofi-final-alerta ofi-final-exito';
+
+            document.getElementById(
+                'titulo-registro'
+            ).textContent =
+                'Solicitud registrada correctamente';
+
+            document.getElementById(
+                'texto-registro'
+            ).textContent =
+                'Expediente localizado en el servidor.';
+
+            RegistroFinal.llenar(
+                'folio',
+                expedienteActual.folioSolicitud ||
+                'Folio independiente no disponible'
+            );
+
+            RegistroFinal.llenar(
+                'expediente',
+                expedienteActual.numeroExpediente ||
+                expedienteActual.folio
+            );
+
+            RegistroFinal.llenar(
+                'materia',
+                expedienteActual.materia
+            );
+
+            RegistroFinal.llenar(
+                'mesa',
+                expedienteActual.mesa ||
+                'Sin mesa asignada'
+            );
+
+            document.getElementById(
+                'btn-expediente'
+            ).disabled = false;
+
+        } catch (error) {
+
+            document.getElementById(
+                'alerta-registro'
+            ).className =
+                'ofi-final-alerta ofi-final-error';
+
+            document.getElementById(
+                'titulo-registro'
+            ).textContent =
+                'Registro no confirmado';
+
+            document.getElementById(
+                'texto-registro'
+            ).textContent = error.message;
+
+        }
+
+    }
+
+    document.getElementById('btn-expediente')
+        .addEventListener('click', () => {
+
+            if (!expedienteActual) return;
+
+            location.href =
+                'bandeja-expedientes.html';
+
+        });
+
+    iniciarPantalla();
+
+</script>
+
+</body>
+</html>

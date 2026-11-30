@@ -2,54 +2,256 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administración Judicial - Acceso Institucional</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="assets/css/layout.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SIJ Morelos | Inicio de sesión</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --verde: #4b5e43;
+            --crema: #f1efe7;
+            --texto: #5d5e5f;
+            --etiqueta: #29332a;
+            --borde: #dde4df;
+            --dorado: #b89758;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--crema);
+            color: var(--texto);
+            font-family: Manrope, "Segoe UI", sans-serif;
+        }
+
+        .acceso {
+            display: grid;
+            grid-template-columns: 45.14% minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        .institucion {
+            padding: clamp(80px, 23.33vh, 210px) clamp(28px, 4.58vw, 66px) 48px;
+            background: var(--verde);
+            color: white;
+        }
+
+        .institucion p {
+            margin: 0 0 28px;
+        }
+
+        .institucion .siglas {
+            font-size: 74px;
+            font-weight: 700;
+            line-height: 1.36;
+        }
+
+        .institucion .nombre {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .institucion .leyenda {
+            color: var(--dorado);
+            font-size: 14px;
+        }
+
+        .zona-formulario {
+            padding: clamp(64px, 17.78vh, 160px) clamp(24px, 7.64vw, 110px) 48px;
+        }
+
+        .contenido {
+            max-width: 460px;
+        }
+
+        h1 {
+            margin: 0 0 26px;
+            font-size: 34px;
+            line-height: 1.35;
+        }
+
+        .introduccion {
+            margin: 0 0 26px;
+            font-size: 15px;
+        }
+
+        .campo {
+            display: grid;
+            gap: 6px;
+            margin-bottom: 26px;
+        }
+
+        label {
+            color: var(--etiqueta);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 16px;
+            border: 1px solid var(--borde);
+            border-radius: 4px;
+            background: white;
+            color: var(--etiqueta);
+            font: inherit;
+            font-size: 13px;
+        }
+
+        input::placeholder {
+            color: #64746c;
+        }
+
+        button {
+            width: min(100%, 204px);
+            min-height: 44px;
+            padding: 10px 20px;
+            border: 0;
+            border-radius: 4px;
+            background: var(--verde);
+            color: white;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #3b4d35;
+        }
+
+        button:disabled {
+            opacity: .7;
+            cursor: wait;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--verde);
+            outline-offset: 3px;
+        }
+
+        .alerta {
+            margin: 0 0 20px;
+            padding: 12px 16px;
+            border-radius: 4px;
+            background: #fae9e9;
+            color: #872b2b;
+            font-size: 14px;
+        }
+
+        @media (max-width: 760px) {
+            .acceso {
+                grid-template-columns: 1fr;
+            }
+
+            .institucion,
+            .zona-formulario {
+                padding: 32px 24px;
+            }
+
+            .institucion .siglas {
+                font-size: 52px;
+                line-height: 1.1;
+            }
+
+            .institucion p {
+                margin-bottom: 14px;
+            }
+
+            .institucion p:last-child {
+                margin-bottom: 0;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
 </head>
-<body class="d-flex align-items-center justify-content-center vh-100">
-<div class="card shadow-sm overflow-hidden" style="max-width: 410px; width: 100%;">
-    <div class="sidebar-brand-banner py-4">
-        <img src="assets/img/logo-morelos.png" alt="Gobierno del Estado de Morelos" class="sidebar-logo">
-        <h4 class="fw-bold mb-0 mt-1" style="color: #ffffff;">Administración Judicial</h4>
-        <small class="text-thin">Sistema Integral de Gestión Judicial</small>
-    </div>
-    <div class="card-body p-4">
-        <div id="alert-login" class="alert d-none small py-2"></div>
-        <form id="form-login">
-            <div class="mb-3">
-                <label class="form-label small fw-semibold">Clave de Empleado o Correo</label>
-                <input type="text" class="form-control" name="usuario" required autofocus>
-            </div>
-            <div class="mb-3">
-                <label class="form-label small fw-semibold">Contraseña</label>
-                <input type="password" class="form-control" name="password" required>
-            </div>
-            <button type="submit" class="btn btn-institucional w-100 py-2">
-                <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar Sesión
-            </button>
-        </form>
-    </div>
-</div>
+<body>
+<main class="acceso">
+    <section class="institucion" aria-label="Identidad institucional">
+        <p class="siglas">SIJ</p>
+        <p class="nombre">SISTEMA INTEGRAL JUDICIAL</p>
+        <p>Órgano de Administración del Estado de Morelos</p>
+        <p class="leyenda">Acceso exclusivo para personal autorizado</p>
+    </section>
+
+    <section class="zona-formulario" aria-labelledby="titulo-acceso">
+        <div class="contenido">
+            <h1 id="titulo-acceso">Bienvenido al SIJ</h1>
+            <p class="introduccion">Ingresa con tu correo institucional o clave de empleado.</p>
+            <p id="alert-login" class="alerta" role="alert" hidden></p>
+
+            <form id="form-login" method="post" action="api/auth/login">
+                <div class="campo">
+                    <label for="usuario">Correo o clave institucional</label>
+                    <input id="usuario" name="usuario" type="text"
+                           placeholder="ej. OFIC-XXX-2026-000"
+                           autocomplete="username" required>
+                </div>
+
+                <div class="campo">
+                    <label for="password">Contraseña</label>
+                    <input id="password" name="password" type="password"
+                           placeholder="••••••••" autocomplete="current-password" required>
+                </div>
+
+                <button id="btn-login" type="submit">Iniciar sesión</button>
+            </form>
+        </div>
+    </section>
+</main>
 
 <script>
-    document.getElementById('form-login').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const alertBox = document.getElementById('alert-login');
-        const params = new URLSearchParams(new FormData(e.target));
+    const formulario = document.getElementById('form-login');
+    const alerta = document.getElementById('alert-login');
+    const boton = document.getElementById('btn-login');
+    const claveBloqueo = 'sij_acceso_bloqueado_hasta';
 
-        const res = await fetch('api/auth/login', { method: 'POST', body: params });
-        const data = await res.json();
+    formulario.addEventListener('submit', async evento => {
+        evento.preventDefault();
+        if (boton.disabled) return;
 
-        if (data.ok) {
-            sessionStorage.setItem('claveEmpleado', data.claveEmpleado || '');
-            sessionStorage.setItem('nombreCompleto', data.nombreCompleto || '');
-            sessionStorage.setItem('rol', data.rol || '');
-            window.location.href = data.redirect || 'views/dashboard/index.html';
-        } else {
-            alertBox.className = 'alert alert-danger small py-2';
-            alertBox.textContent = data.mensaje || 'Error al iniciar sesión.';
+        alerta.hidden = true;
+        boton.disabled = true;
+
+        try {
+            const respuesta = await fetch(formulario.action, {
+                method: 'POST',
+                credentials: 'same-origin',
+                body: new URLSearchParams(new FormData(formulario))
+            });
+            const datos = await respuesta.json();
+
+            if (datos.codigo === 'CUENTA_BLOQUEADA' &&
+                Number.isFinite(datos.bloqueadoHasta) &&
+                Number.isFinite(datos.horaServidor)) {
+                const restante = Math.max(0, datos.bloqueadoHasta - datos.horaServidor);
+                sessionStorage.setItem(claveBloqueo, String(Date.now() + restante));
+                window.location.href = 'views/oficialia/acceso-bloqueado.html';
+                return;
+            }
+
+            if (!respuesta.ok || !datos.ok) {
+                alerta.textContent = datos.mensaje || 'Error al iniciar sesión.';
+                alerta.hidden = false;
+                return;
+            }
+
+            sessionStorage.removeItem(claveBloqueo);
+            sessionStorage.setItem('claveEmpleado', datos.claveEmpleado || '');
+            sessionStorage.setItem('nombreCompleto', datos.nombreCompleto || '');
+            sessionStorage.setItem('rol', datos.rol || '');
+            window.location.href = datos.redirect || 'views/dashboard/index.html';
+        } catch (error) {
+            alerta.textContent = 'No se pudo conectar con el sistema. Intenta nuevamente.';
+            alerta.hidden = false;
+        } finally {
+            boton.disabled = false;
         }
     });
 </script>

@@ -22,8 +22,8 @@
     <aside class="sidebar-judicial">
         <div class="sidebar-brand-banner">
             <img src="../../assets/img/logo-morelos.png" alt="Gobierno del Estado de Morelos" class="sidebar-logo">
-            <h5 class="mb-0 fw-bold mt-1">Administración Judicial</h5>
-            <small class="text-thin" id="sidebar-module-name">Oficialía de Partes</small>
+            <h5 class="mb-0 fw-bold mt-1">Administraci├│n Judicial</h5>
+            <small class="text-thin" id="sidebar-module-name">Oficial├¡a de Partes</small>
         </div>
         <nav class="mt-3">
             <a href="index.html" class="nav-link active" aria-current="page">
@@ -39,7 +39,7 @@
                 <i class="bi bi-people-fill"></i><span>Personal del Juzgado</span>
             </a>
             <a href="../../api/auth/logout" class="nav-link mt-4">
-                <i class="bi bi-box-arrow-left"></i><span>Cerrar Sesión</span>
+                <i class="bi bi-box-arrow-left"></i><span>Cerrar Sesi├│n</span>
             </a>
         </nav>
     </aside>
@@ -47,10 +47,10 @@
     <div class="main-content">
         <header class="topbar-judicial">
             <div>
-                <span class="fw-semibold">Sistema Integral de Gestión Judicial</span>
+                <span class="fw-semibold">Sistema Integral de Gesti├│n Judicial</span>
                 <small class="ms-2" id="user-juzgado"></small>
             </div>
-            <span class="badge-sesion-global small" id="user-badge">Verificando sesión...</span>
+            <span class="badge-sesion-global small" id="user-badge">Verificando sesi├│n...</span>
         </header>
 
         <main class="p-4" id="module-workspace">
@@ -83,38 +83,38 @@
                                 <div class="col-md-6">
                                     <label for="select-tipo-persona" class="form-label fw-semibold">Tipo de persona *</label>
                                     <select id="select-tipo-persona" name="tipoPersona" class="form-select" required>
-                                        <option value="FISICA">Persona física</option>
+                                        <option value="FISICA">Persona f├¡sica</option>
                                         <option value="MORAL">Persona moral</option>
                                     </select>
                                     <div class="invalid-feedback">Selecciona el tipo de persona.</div>
                                 </div>
                                 <div class="col-md-8">
-                                    <label for="input-nombre-parte" class="form-label fw-semibold">Nombre del promovente o razón social *</label>
+                                    <label for="input-nombre-parte" class="form-label fw-semibold">Nombre del promovente o raz├│n social *</label>
                                     <input type="text" id="input-nombre-parte" name="nombre" class="form-control"
                                            autocomplete="off" maxlength="200" required>
-                                    <div class="invalid-feedback">Escribe el nombre o razón social del promovente.</div>
+                                    <div class="invalid-feedback">Escribe el nombre o raz├│n social del promovente.</div>
                                 </div>
                                 <div class="col-md-4">
                                     <label for="input-rfc-parte" class="form-label fw-semibold">RFC o CURP (opcional)</label>
                                     <input type="text" id="input-rfc-parte" name="curpRfc"
                                            class="form-control text-uppercase" autocomplete="off" maxlength="18"
                                            aria-describedby="ayuda-rfc-parte">
-                                    <div class="form-text" id="ayuda-rfc-parte">Ingresa un RFC o una CURP válida.</div>
-                                    <div class="invalid-feedback">Ingresa un RFC (12 o 13 caracteres) o CURP (18) válido.</div>
+                                    <div class="form-text" id="ayuda-rfc-parte">Ingresa un RFC o una CURP v├ílida.</div>
+                                    <div class="invalid-feedback">Ingresa un RFC (12 o 13 caracteres) o CURP (18) v├ílido.</div>
                                 </div>
                                 <div class="col-md-8">
-                                    <label for="input-nombre-demandado" class="form-label fw-semibold">Nombre de la parte demandada o razón social *</label>
+                                    <label for="input-nombre-demandado" class="form-label fw-semibold">Nombre de la parte demandada o raz├│n social *</label>
                                     <input type="text" id="input-nombre-demandado"
                                            class="form-control" autocomplete="off"
                                            maxlength="200" required>
-                                    <div class="invalid-feedback">Escribe el nombre o razón social de la parte demandada.</div>
+                                    <div class="invalid-feedback">Escribe el nombre o raz├│n social de la parte demandada.</div>
                                 </div>
                                 <div class="col-md-4">
                                     <label for="input-rfc-demandado" class="form-label fw-semibold">RFC o CURP de la parte demandada (opcional)</label>
                                     <input type="text" id="input-rfc-demandado"
                                            class="form-control text-uppercase"
                                            autocomplete="off" maxlength="18">
-                                    <div class="invalid-feedback">Ingresa un RFC (12 o 13 caracteres) o CURP (18) válido.</div>
+                                    <div class="invalid-feedback">Ingresa un RFC (12 o 13 caracteres) o CURP (18) v├ílido.</div>
                                 </div>
                             </div>
                         </form>
@@ -144,7 +144,7 @@
             </div>
             <div class="modal-body">
                 <p id="resumen-duplicidad" class="mb-3"></p>
-                <h3 class="h6 fw-bold">Comparación del trámite actual</h3>
+                <h3 class="h6 fw-bold">Comparaci├│n del tr├ímite actual</h3>
                 <div id="comparacion-tramite-actual" class="mb-3"></div>
                 <h3 class="h6 fw-bold">Expedientes con similitudes</h3>
                 <div class="table-responsive">
@@ -160,14 +160,14 @@
                 </div>
                 <button type="button" class="btn btn-outline-secondary btn-sm"
                         id="btn-detalle-duplicidad">
-                    <i class="bi bi-arrow-clockwise me-1"></i>Actualizar comparación
+                    <i class="bi bi-arrow-clockwise me-1"></i>Actualizar comparaci├│n
                 </button>
                 <div id="detalle-duplicidad" class="mt-3 d-none"></div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary"
                         id="btn-cancelar-duplicidad">
-                    Cancelar trámite
+                    Cancelar tr├ímite
                 </button>
                 <button type="button" class="btn btn-primary"
                         id="btn-continuar-duplicidad">
@@ -181,5 +181,22 @@
 <script src="../../assets/js/oficialia/validaciones-oficialia.js"></script>
 <script src="../../assets/js/oficialia/comparacion-duplicidad.js"></script>
 <script src="../../assets/js/oficialia/duplicidad-partes.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded', function () {
+    const clave = 'oficialia_promovente_borrador';
+    const borrador = sessionStorage.getItem(clave);
+    if (!borrador) return;
+
+    try {
+        const datos = JSON.parse(borrador);
+        document.getElementById('select-tipo-persona').value = datos.tipoPersona;
+        document.getElementById('input-nombre-parte').value = datos.nombreCompleto;
+        document.getElementById('input-rfc-parte').value = datos.curpRfc;
+        sessionStorage.removeItem('oficialia_parte1_validada');
+    } finally {
+        sessionStorage.removeItem(clave);
+    }
+});
+</script>
 </body>
 </html>

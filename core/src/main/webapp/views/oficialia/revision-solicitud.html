@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>SIJ Morelos | Revisión de la solicitud</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link href="../../assets/css/oficialia-ui.css"
+          rel="stylesheet">
+
+    <link href="../../assets/css/registro-final.css"
+          rel="stylesheet">
+
+</head>
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page">
+
+<div class="ofi-shell">
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+    <div class="ofi-main">
+
+        <div id="ofi-topbar-contenedor"></div>
+
+        <main class="ofi-content">
+
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+                <h1 class="ofi-title">
+                    Revisión de la solicitud
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Paso 7 de 8 · Revisión de datos y validación completada
+                </p>
+
+                <section class="ofi-card ofi-promovente-card">
+
+                    <h2>
+                        Resumen del expediente en preparación
+                    </h2>
+
+                    <div class="ofi-campos">
+
+                        <label>
+
+                            Demandante
+
+                            <input type="text"
+                                   id="demandante"
+                                   readonly>
+
+                        </label>
+
+                        <label>
+
+                            Demandado
+
+                            <input type="text"
+                                   id="demandado"
+                                   readonly>
+
+                        </label>
+
+                        <label>
+
+                            Materia
+
+                            <input type="text"
+                                   id="materia"
+                                   readonly>
+
+                        </label>
+
+                        <label>
+
+                            Juzgado
+
+                            <input type="text"
+                                   id="juzgado"
+                                   readonly>
+
+                        </label>
+
+                    </div>
+
+                    <div class="ofi-final-alerta ofi-final-exito">
+
+                        <h3>
+                            Validaciones sin bloqueo
+                        </h3>
+
+                        <p>
+                            La comprobación de duplicidad se realizó.
+                            Continúe solo si no es el mismo asunto
+                            y los datos son correctos.
+                        </p>
+
+                    </div>
+
+                    <p id="documentos"
+                       class="ofi-final-nota"></p>
+
+                    <div id="mensaje-final"
+                         role="alert"
+                         hidden></div>
+
+                    <div class="ofi-final-actions">
+
+                        <button class="ofi-button ofi-button-primary"
+                                id="btn-confirmar"
+                                type="button"
+                                disabled>
+
+                            Confirmar información
+
+                        </button>
+
+                        <a class="ofi-button"
+                           id="btn-editar"
+                           href="promovente.html">
+
+                            Editar datos
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+<script src="../../assets/js/oficialia/registro-final.js"></script>
+
+<script>
+
+    let demanda = null;
+
+    const btnConfirmar =
+        document.getElementById('btn-confirmar');
+
+    async function iniciarPantalla() {
+
+        try {
+
+            demanda =
+                await RegistroFinal.iniciarTramite();
+
+            if (!demanda) return;
+
+            const documentos =
+                RegistroFinal.leerSeleccion(demanda);
+
+            if (documentos === null) {
+
+                location.replace(
+                    'documentos-anexos.html'
+                );
+
+                return;
+
+            }
+
+            RegistroFinal.llenar(
+                'demandante',
+                demanda.promovente?.nombreCompleto ||
+                'Demandante no identificado'
+            );
+
+            RegistroFinal.llenar(
+                'demandado',
+                demanda.demandado?.nombreCompleto ||
+                'Demandado desconocido'
+            );
+
+            RegistroFinal.llenar(
+                'materia',
+                demanda.materia
+            );
+
+            RegistroFinal.llenar(
+                'juzgado',
+                demanda.juzgadoRecepcion
+            );
+
+            document.getElementById(
+                'documentos'
+            ).textContent =
+
+                'Documentos seleccionados: ' +
+                documentos.length +
+                ' (carga al servidor pendiente)';
+
+            btnConfirmar.disabled = false;
+
+        } catch (error) {
+
+            RegistroFinal.mensaje(error.message);
+
+        }
+
+    }
+
+    btnConfirmar.addEventListener('click', () => {
+
+        if (!demanda) return;
+
+        RegistroFinal.guardar(
+            'oficialia_revision_confirmada',
+            RegistroFinal.firma(demanda)
+        );
+
+        location.href =
+            'dictamen-procedencia.html';
+
+    });
+
+    document.getElementById('btn-editar')
+        .addEventListener('click', () => {
+
+            RegistroFinal.invalidarRevision();
+
+            sessionStorage.removeItem(
+                'oficialia_demanda_borrador'
+            );
+
+            sessionStorage.removeItem(
+                'oficialia_duplicidad_decision'
+            );
+
+            sessionStorage.removeItem(
+                'oficialia_documentos_seleccionados'
+            );
+
+        });
+
+    iniciarPantalla();
+
+</script>
+
+</body>
+</html>

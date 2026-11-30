@@ -1,6 +1,10 @@
 package mx.edu.utez.sij.core.filter;
 
-import jakarta.servlet.*;
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
 import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -26,6 +30,7 @@ public class AuthFilter implements Filter {
         boolean isPublic = path.equals("/") ||
                 path.equals("/index.html") ||
                 path.equals("/index.jsp") ||
+                path.equals("/views/oficialia/acceso-bloqueado.html") ||
                 path.startsWith("/assets/") ||
                 path.startsWith("/api/auth/");
 
@@ -35,7 +40,7 @@ public class AuthFilter implements Filter {
         }
 
         HttpSession session = req.getSession(false);
-        String rol = (session != null) ? (String) session.getAttribute("rol") : null;
+        String rol = session != null ? (String) session.getAttribute("rol") : null;
 
         if (rol == null) {
             if (path.startsWith("/api/")) {
@@ -48,14 +53,16 @@ public class AuthFilter implements Filter {
             return;
         }
 
-        boolean isAdminRoute = path.startsWith("/views/admin/") || path.startsWith("/api/admin/");
+        boolean isAdminRoute = path.startsWith("/views/admin/") ||
+                path.startsWith("/api/admin/");
         boolean isManagerRole = rol.equals("SUPER_ADMIN") || rol.startsWith("ADMIN_");
 
         if (isAdminRoute && !isManagerRole) {
             if (path.startsWith("/api/")) {
                 resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
                 resp.setContentType("application/json;charset=UTF-8");
-                resp.getWriter().write("{\"ok\":false,\"mensaje\":\"Acceso denegado: requiere nivel de Administrador.\"}");
+                resp.getWriter().write(
+                        "{\"ok\":false,\"mensaje\":\"Acceso denegado: requiere nivel de Administrador.\"}");
             } else {
                 resp.sendRedirect(req.getContextPath() + "/views/dashboard/index.html");
             }

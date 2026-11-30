@@ -1,0 +1,1762 @@
+/* ==========================================
+   SISTEMA DE OFICIALÍA - SIJ MORELOS
+   ========================================== */
+
+:root {
+    --ofi-green: #4A5D45;
+    --ofi-muted: #5D5E5F;
+    --ofi-cream: #F1EFE7;
+    --ofi-gold: #B89758;
+    --ofi-soft: #E8F3ED;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body.ofi-page {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--ofi-cream);
+    color: var(--ofi-muted);
+    font-family: 'TwogetherSansVar Roman', 'Segoe UI', Arial, sans-serif;
+}
+
+/* ESTRUCTURA GENERAL */
+
+.ofi-shell {
+    display: grid;
+    grid-template-columns: 244px minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.ofi-sidebar {
+    background: var(--ofi-green);
+    color: #FAF9F6;
+    padding: 29px 21px 24px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.ofi-logo {
+    width: 190px;
+    max-width: 100%;
+    display: block;
+    height: auto;
+    object-fit: contain;
+}
+
+.ofi-section-label {
+    font-size: 10px;
+    color: var(--ofi-gold);
+    font-weight: 600;
+    letter-spacing: .05em;
+    margin: 18px 0 9px;
+}
+
+/* MENÚ DE NAVEGACIÓN */
+
+.ofi-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ofi-nav a {
+    min-height: 44px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 0 12px;
+    color: #FAF9F6;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.ofi-nav a:hover,
+.ofi-nav a:focus-visible,
+.ofi-nav a[aria-current="page"] {
+    background: #FAF9F6;
+    color: var(--ofi-green);
+}
+
+.ofi-nav i {
+    font-size: 17px;
+}
+
+/* INFORMACIÓN DEL USUARIO */
+
+.ofi-sidebar-footer {
+    margin-top: auto;
+    font-size: 12px;
+}
+
+.ofi-user {
+    padding: 8px 0;
+    margin: 13px 0;
+}
+
+.ofi-user strong {
+    display: block;
+    font-size: 13px;
+}
+
+.ofi-user small {
+    font-size: 11px;
+}
+
+.ofi-profile {
+    display: inline-block;
+    padding: 10px 16px;
+    background: #FAF9F6;
+    color: var(--ofi-green);
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.ofi-logout {
+    color: #FAF9F6;
+    text-decoration: none;
+    font-size: 12px;
+    display: block;
+    margin-top: 16px;
+}
+
+.ofi-demo {
+    font-size: 10px;
+    opacity: .75;
+    margin-top: 10px;
+}
+
+/* BARRA SUPERIOR */
+
+.ofi-topbar {
+    height: 80px;
+    background: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 33px;
+    gap: 20px;
+    font-size: 12px;
+}
+
+.ofi-topbar a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.ofi-topbar .ofi-right {
+    white-space: nowrap;
+    color: var(--ofi-green);
+}
+
+/* CONTENIDO PRINCIPAL */
+
+.ofi-content {
+    padding: 34px 44px 60px;
+}
+
+.ofi-eyebrow {
+    color: var(--ofi-gold);
+    font-size: 11px;
+    margin: 0 0 8px;
+}
+
+.ofi-title {
+    color: var(--ofi-muted);
+    font-size: 27px;
+    line-height: 1.3;
+    margin: 0 0 9px;
+    font-weight: 700;
+}
+
+.ofi-subtitle {
+    font-size: 13px;
+    margin: 0 0 22px;
+}
+
+.ofi-container {
+    max-width: 1054px;
+}
+
+/* TARJETAS */
+
+.ofi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.ofi-card {
+    border-radius: 12px;
+    background: white;
+    padding: 30px;
+}
+
+.ofi-stat-label {
+    font-size: 13px;
+    margin: 0 0 12px;
+}
+
+.ofi-stat-value {
+    font-size: 37px;
+    font-weight: 700;
+    color: var(--ofi-green);
+    margin: 0;
+}
+
+.ofi-card h2 {
+    font-size: 21px;
+    font-weight: 600;
+    margin: 0 0 18px;
+    color: var(--ofi-muted);
+}
+
+.ofi-card p:not(.ofi-stat-label):not(.ofi-stat-value) {
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0 0 22px;
+}
+
+/* BOTONES GENERALES */
+
+.ofi-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 204px));
+    gap: 14px;
+}
+
+.ofi-button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid #9AA49D;
+    border-radius: 4px;
+    background: white;
+    color: var(--ofi-green);
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.ofi-button:hover {
+    background: var(--ofi-soft);
+}
+
+.ofi-button-primary {
+    background: var(--ofi-green);
+    border-color: var(--ofi-green);
+    color: white;
+}
+
+.ofi-button-primary:hover {
+    background: #354732;
+    color: white;
+}
+
+/* OPCIONES DE LAS SIGUIENTES VISTAS */
+
+.ofi-option {
+    display: block;
+    background: #FAF9F6;
+    padding: 21px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    cursor: pointer;
+}
+
+.ofi-option input {
+    accent-color: var(--ofi-green);
+    margin-right: 10px;
+}
+
+.ofi-option strong {
+    color: var(--ofi-green);
+}
+
+.ofi-option small {
+    display: block;
+    line-height: 1.55;
+    margin-top: 10px;
+}
+
+.ofi-hint {
+    font-size: 12px;
+    opacity: .8;
+    margin-top: 16px;
+}
+
+/* RESPONSIVE GENERAL */
+
+@media (max-width: 850px) {
+
+    .ofi-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .ofi-sidebar {
+        min-height: auto;
+        padding: 16px;
+    }
+
+    .ofi-sidebar-footer {
+        display: none;
+    }
+
+    .ofi-logo {
+        width: 165px;
+    }
+
+    .ofi-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .ofi-topbar {
+        padding: 0 20px;
+    }
+
+    .ofi-content {
+        padding: 24px 20px;
+    }
+
+    .ofi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ofi-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ==========================================
+   VISTA 03 - PANEL DE OFICIALÍA
+   ========================================== */
+
+/* DISTRIBUCIÓN DEL PANEL */
+
+.ofi-panel-page .ofi-shell {
+    grid-template-columns: clamp(210px, 16.8vw, 270px) minmax(0, 1fr);
+}
+
+.ofi-panel-page .ofi-main {
+    min-width: 0;
+}
+
+/* SIDEBAR DEL PANEL */
+
+.ofi-panel-page .ofi-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    min-height: 0;
+    padding: 29px 20px 12px;
+    overflow-y: auto;
+}
+
+.ofi-panel-page .ofi-logo {
+    width: 100%;
+    max-width: 215px;
+}
+
+.ofi-panel-page .ofi-section-label {
+    margin: 12px 0 9px;
+}
+
+.ofi-panel-page .ofi-nav a {
+    min-height: 44px;
+}
+
+/* SESIÓN Y PERFIL */
+
+.ofi-panel-page .ofi-sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 24px;
+}
+
+.ofi-panel-page .ofi-secure-session {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+}
+
+.ofi-panel-page .ofi-secure-session i {
+    font-size: 7px;
+}
+
+.ofi-panel-page .ofi-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+}
+
+.ofi-panel-page .ofi-user > i {
+    font-size: 20px;
+}
+
+.ofi-panel-page .ofi-user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.ofi-panel-page .ofi-profile,
+.ofi-panel-page .ofi-logout {
+    display: inline-flex;
+    align-items: center;
+    min-width: 132px;
+    min-height: 40px;
+    padding: 10px 13px;
+    border: 1px solid #DDE4DF;
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: var(--ofi-green);
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.ofi-panel-page .ofi-logout {
+    justify-content: center;
+    margin-top: 0;
+}
+
+.ofi-panel-page .ofi-profile:hover,
+.ofi-panel-page .ofi-logout:hover {
+    background: var(--ofi-cream);
+}
+
+/* TOPBAR DEL PANEL */
+
+.ofi-panel-page .ofi-topbar {
+    height: clamp(66px, 5.4vw, 88px);
+    padding: 0 clamp(24px, 2.4vw, 40px);
+}
+
+.ofi-panel-page .ofi-breadcrumb,
+.ofi-panel-page .ofi-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.ofi-panel-page .ofi-right i {
+    font-size: 17px;
+}
+
+/* CONTENIDO DEL PANEL */
+
+.ofi-panel-page .ofi-content {
+    padding: clamp(26px, 2.6vw, 44px)
+    clamp(28px, 3.1vw, 52px);
+}
+
+.ofi-panel-page .ofi-container {
+    width: 100%;
+    max-width: none;
+}
+
+.ofi-panel-page .ofi-eyebrow {
+    margin-bottom: 12px;
+}
+
+.ofi-panel-page .ofi-title {
+    font-size: clamp(25px, 1.95vw, 33px);
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.ofi-panel-page .ofi-subtitle {
+    margin-bottom: 22px;
+}
+
+/* TARJETAS DE INDICADORES */
+
+.ofi-panel-page .ofi-grid {
+    width: 92%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.ofi-panel-page .ofi-card {
+    border: 0;
+    border-radius: 13px;
+    box-shadow: none;
+}
+
+.ofi-panel-page .ofi-grid .ofi-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: clamp(110px, 9.1vw, 155px);
+    padding: 22px 28px;
+}
+
+.ofi-panel-page .ofi-card .ofi-stat-label {
+    font-size: 13px;
+    line-height: 1.4;
+    margin: 0 0 13px;
+}
+
+.ofi-panel-page .ofi-card .ofi-stat-value {
+    font-size: clamp(29px, 2.7vw, 44px);
+    line-height: 1.1;
+    font-weight: 700;
+    color: var(--ofi-green);
+    margin: 0;
+}
+
+/* TARJETA DE OPERACIONES */
+
+.ofi-panel-page .ofi-operation-card {
+    padding: 28px 32px;
+}
+
+.ofi-panel-page .ofi-operation-card h2 {
+    font-size: clamp(19px, 1.5vw, 25px);
+    font-weight: 500;
+    margin: 0 0 20px;
+}
+
+.ofi-panel-page .ofi-operation-card > p {
+    margin: 0 0 20px;
+}
+
+/* BOTONES DEL PANEL */
+
+.ofi-panel-page .ofi-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+    width: 100%;
+    max-width: 460px;
+}
+
+.ofi-panel-page .ofi-button {
+    min-height: 46px;
+    border-color: #909090;
+    text-align: center;
+}
+
+.ofi-panel-page .ofi-button-primary {
+    border-color: var(--ofi-green);
+}
+
+.ofi-panel-page a:focus-visible {
+    outline: 2px solid var(--ofi-gold);
+    outline-offset: 3px;
+}
+
+/* RESPONSIVE DEL PANEL */
+
+@media (max-width: 1000px) {
+
+    .ofi-panel-page .ofi-shell {
+        grid-template-columns: 210px minmax(0, 1fr);
+    }
+
+    .ofi-panel-page .ofi-grid {
+        width: 100%;
+    }
+
+    .ofi-panel-page .ofi-grid .ofi-card {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 850px) {
+
+    .ofi-panel-page .ofi-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .ofi-panel-page .ofi-sidebar {
+        position: relative;
+        height: auto;
+        padding: 16px;
+    }
+
+    .ofi-panel-page .ofi-logo {
+        max-width: 165px;
+    }
+
+    .ofi-panel-page .ofi-sidebar-footer {
+        margin-top: 16px;
+    }
+
+    .ofi-panel-page .ofi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ofi-panel-page .ofi-topbar {
+        height: auto;
+        min-height: 66px;
+        flex-wrap: wrap;
+        padding: 15px 20px;
+    }
+
+    .ofi-panel-page .ofi-content {
+        padding: 24px 18px;
+    }
+
+    .ofi-panel-page .ofi-operation-card {
+        padding: 24px;
+    }
+}
+
+@media (max-width: 420px) {
+
+    .ofi-panel-page .ofi-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================
+   VISTA 04 - NUEVA DEMANDA · INICIO
+   ========================================== */
+
+.ofi-demanda-page .ofi-modalidad-card {
+
+    width: 100%;
+
+    padding: 32px 34px;
+
+    background: #FFFFFF;
+
+    border: none;
+
+    border-radius: 13px;
+
+    box-shadow: none;
+}
+
+/* TÍTULO DEL FORMULARIO */
+
+.ofi-demanda-page .ofi-modalidad-card h2 {
+
+    margin: 0 0 22px;
+
+    color: var(--ofi-muted);
+
+    font-size: clamp(20px, 1.5vw, 25px);
+
+    font-weight: 500;
+
+    line-height: 1.4;
+}
+
+/* DESCRIPCIÓN */
+
+.ofi-demanda-page .ofi-modalidad-card
+.ofi-modalidad-description {
+
+    margin: 0 0 24px;
+
+    color: var(--ofi-muted);
+
+    font-size: 13px;
+
+    font-weight: 400;
+
+    line-height: 1.6;
+}
+
+/* OPCIONES DE REGISTRO */
+
+.ofi-demanda-page .ofi-modalidad-option {
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    min-height: 88px;
+
+    padding: 18px 20px;
+
+    margin-bottom: 24px;
+
+    background: #F7F6F3;
+
+    border-radius: 9px;
+}
+
+/* TÍTULO DE CADA OPCIÓN */
+
+.ofi-demanda-page .ofi-modalidad-option h3 {
+
+    margin: 0 0 12px;
+
+    color: var(--ofi-green);
+
+    font-size: 15px;
+
+    font-weight: 500;
+
+    line-height: 1.3;
+}
+
+/* DESCRIPCIÓN DE CADA OPCIÓN */
+
+.ofi-demanda-page .ofi-modalidad-option p {
+
+    margin: 0;
+
+    color: var(--ofi-muted);
+
+    font-size: 12px;
+
+    font-weight: 400;
+
+    line-height: 1.5;
+}
+
+/* BOTONES DE MODALIDAD */
+
+.ofi-demanda-page .ofi-modalidad-actions {
+
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 16px;
+
+    width: 100%;
+
+    max-width: 740px;
+
+    margin-top: 4px;
+}
+
+.ofi-demanda-page .ofi-modalidad-actions .ofi-button {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-height: 48px;
+
+    padding: 12px 16px;
+
+    border-radius: 4px;
+
+    font-family: inherit;
+
+    font-size: 14px;
+
+    font-weight: 400;
+
+    text-align: center;
+
+    text-decoration: none;
+
+    cursor: pointer;
+}
+
+/* BOTONES VERDES */
+
+.ofi-demanda-page .ofi-button-primary {
+
+    background: var(--ofi-green);
+
+    border: 1px solid var(--ofi-green);
+
+    color: #FFFFFF;
+}
+
+.ofi-demanda-page .ofi-button-primary:hover {
+
+    background: #354732;
+
+    border-color: #354732;
+
+    color: #FFFFFF;
+}
+
+/* ADAPTACIÓN A PANTALLAS PEQUEÑAS */
+
+@media (max-width: 1000px) {
+
+    .ofi-demanda-page .ofi-modalidad-card {
+
+        padding: 26px;
+    }
+
+    .ofi-demanda-page .ofi-modalidad-actions {
+
+        gap: 12px;
+    }
+
+    .ofi-demanda-page .ofi-modalidad-actions .ofi-button {
+
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 760px) {
+
+    .ofi-demanda-page .ofi-modalidad-card {
+
+        padding: 22px;
+    }
+
+    .ofi-demanda-page .ofi-modalidad-option {
+
+        padding: 16px;
+
+        min-height: 85px;
+    }
+
+    .ofi-demanda-page .ofi-modalidad-actions {
+
+        grid-template-columns: 1fr;
+    }
+}
+/* ==========================================
+   VISTA 05 - IDENTIFICACIÓN DEL PROMOVENTE
+   ========================================== */
+
+/* TARJETA PRINCIPAL */
+
+.ofi-promovente-page .ofi-promovente-card {
+
+    width: 100%;
+
+    padding: 32px 34px 48px;
+
+    background: #FFFFFF;
+
+    border: none;
+
+    border-radius: 13px;
+
+    box-shadow: none;
+}
+
+/* TÍTULO DEL FORMULARIO */
+
+.ofi-promovente-page .ofi-promovente-card h2 {
+
+    margin: 0 0 24px;
+
+    color: var(--ofi-muted);
+
+    font-size: clamp(19px, 1.5vw, 25px);
+
+    font-weight: 500;
+
+    line-height: 1.4;
+}
+
+/* DISTRIBUCIÓN DE LOS CAMPOS */
+
+.ofi-promovente-page .ofi-campos {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    column-gap: 24px;
+
+    row-gap: 24px;
+
+    width: 96%;
+
+    margin-bottom: 24px;
+}
+
+/* ETIQUETAS */
+
+.ofi-promovente-page .ofi-campos label {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 7px;
+
+    color: #344139;
+
+    font-size: 14px;
+
+    font-weight: 400;
+}
+
+/* CAMPOS Y SELECTORES */
+
+.ofi-promovente-page .ofi-campos input,
+.ofi-promovente-page .ofi-campos select {
+
+    display: block;
+
+    width: 100%;
+
+    min-height: 48px;
+
+    padding: 10px 16px;
+
+    background: #FFFFFF;
+
+    color: #64746C;
+
+    border: 1px solid #DDE4DF;
+
+    border-radius: 4px;
+
+    font-family: inherit;
+
+    font-size: 13px;
+
+    font-weight: 400;
+
+    outline: none;
+
+    transition: border-color 0.2s;
+}
+
+/* PLACEHOLDERS */
+
+.ofi-promovente-page .ofi-campos input::placeholder {
+
+    color: #829087;
+
+    opacity: 1;
+}
+
+/* CAMPOS SELECCIONADOS */
+
+.ofi-promovente-page .ofi-campos input:focus,
+.ofi-promovente-page .ofi-campos select:focus {
+
+    border-color: var(--ofi-green);
+
+    box-shadow: 0 0 0 2px rgba(74, 93, 69, 0.10);
+}
+
+/* CAMPOS DE SOLO LECTURA */
+
+.ofi-promovente-page .ofi-campos input[readonly] {
+
+    background: #FFFFFF;
+
+    color: #64746C;
+
+    cursor: default;
+}
+
+/* CAMPOS DESHABILITADOS */
+
+.ofi-promovente-page .ofi-campos input:disabled,
+.ofi-promovente-page .ofi-campos select:disabled {
+
+    background: #F7F6F3;
+
+    color: #829087;
+
+    cursor: not-allowed;
+}
+
+/* VALIDACIÓN AUTOMÁTICA */
+
+.ofi-promovente-page .ofi-validacion-box {
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    min-height: 85px;
+
+    padding: 18px 20px;
+
+    margin-bottom: 24px;
+
+    background: #F7F6F3;
+
+    border-radius: 9px;
+}
+
+.ofi-promovente-page .ofi-validacion-box h3 {
+
+    margin: 0 0 12px;
+
+    font-size: 15px;
+
+    font-weight: 500;
+
+    color: var(--ofi-green);
+}
+
+.ofi-promovente-page .ofi-validacion-box p {
+
+    margin: 0;
+
+    color: var(--ofi-muted);
+
+    font-size: 12px;
+
+    font-weight: 400;
+
+    line-height: 1.5;
+}
+
+/* BOTONES */
+
+.ofi-promovente-page .ofi-promovente-actions {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+
+    width: 100%;
+
+    max-width: 460px;
+}
+
+.ofi-promovente-page .ofi-promovente-actions .ofi-button {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-height: 48px;
+
+    padding: 10px 16px;
+
+    border-radius: 4px;
+
+    font-family: inherit;
+
+    font-size: 14px;
+
+    font-weight: 400;
+
+    cursor: pointer;
+}
+
+/* BOTÓN PRINCIPAL */
+
+.ofi-promovente-page .ofi-button-primary {
+
+    background: var(--ofi-green);
+
+    border: 1px solid var(--ofi-green);
+
+    color: #FFFFFF;
+}
+
+.ofi-promovente-page .ofi-button-primary:hover {
+
+    background: #354732;
+
+    border-color: #354732;
+
+    color: #FFFFFF;
+}
+
+/* ADAPTACIÓN A PANTALLAS PEQUEÑAS */
+
+@media (max-width: 1000px) {
+
+    .ofi-promovente-page .ofi-promovente-card {
+
+        padding: 26px;
+    }
+
+    .ofi-promovente-page .ofi-campos {
+
+        width: 100%;
+
+        column-gap: 18px;
+
+        row-gap: 20px;
+    }
+}
+
+@media (max-width: 760px) {
+
+    .ofi-promovente-page .ofi-promovente-card {
+
+        padding: 22px;
+    }
+
+    .ofi-promovente-page .ofi-campos {
+
+        grid-template-columns: 1fr;
+    }
+
+    .ofi-promovente-page .ofi-promovente-actions {
+
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+
+    .ofi-promovente-page .ofi-promovente-actions {
+
+        grid-template-columns: 1fr;
+    }
+}
+/* AJUSTE FINAL - VISTA 05 */
+
+.ofi-promovente-page .ofi-promovente-card {
+    padding: 28px 32px 36px;
+}
+
+.ofi-promovente-page .ofi-campos {
+    row-gap: 18px;
+    column-gap: 24px;
+    margin-bottom: 20px;
+}
+
+.ofi-promovente-page .ofi-campos input,
+.ofi-promovente-page .ofi-campos select {
+    min-height: 44px;
+    padding: 8px 14px;
+}
+
+.ofi-promovente-page .ofi-validacion-box {
+    min-height: 80px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+}
+
+.ofi-promovente-page .ofi-card .ofi-validacion-box p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.ofi-promovente-page .ofi-validacion-box h3 {
+    margin: 0 0 8px;
+}
+
+.ofi-promovente-page .ofi-promovente-actions .ofi-button {
+    min-height: 44px;
+}
+/* ==========================================
+   VISTA 06 - IDENTIFICACIÓN DEL DEMANDADO
+   ========================================== */
+
+.ofi-demandado-page .ofi-promovente-card {
+    padding: 28px 32px 36px;
+}
+
+.ofi-demandado-page .ofi-campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    row-gap: 18px;
+    margin-bottom: 22px;
+}
+
+.ofi-demandado-page .ofi-validacion-box {
+    min-height: 80px;
+    padding: 16px 18px;
+    margin-bottom: 22px;
+}
+
+.ofi-demandado-page .ofi-card .ofi-validacion-box p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.ofi-demandado-page .ofi-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+
+    .ofi-demandado-page .ofi-campos {
+        grid-template-columns: 1fr;
+        width: 100%;
+    }
+
+    .ofi-demandado-page .ofi-promovente-card {
+        padding: 22px;
+    }
+}
+/* OCULTAR TEXTOS DE EJEMPLO AL SELECCIONAR UN CAMPO */
+
+.ofi-campos input:focus::placeholder {
+    color: transparent;
+}
+
+/* BOTONES DESHABILITADOS */
+
+.ofi-demanda-page .ofi-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+/* PLACEHOLDERS - VISTAS 05 Y 06 */
+
+.ofi-promovente-page .ofi-campos input::placeholder,
+.ofi-demandado-page .ofi-campos input::placeholder {
+    color: #829087;
+    opacity: 1;
+}
+
+.ofi-promovente-page .ofi-campos input:focus::placeholder,
+.ofi-demandado-page .ofi-campos input:focus::placeholder {
+    color: transparent;
+}
+/* ==========================================
+   VISTA 07 - DATOS DE LA DEMANDA
+   ========================================== */
+
+.ofi-datos-page .ofi-promovente-card {
+    padding: 28px 32px 30px;
+}
+
+.ofi-datos-page .ofi-campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    row-gap: 18px;
+    margin-bottom: 22px;
+}
+
+.ofi-datos-page .ofi-validacion-box {
+    min-height: 80px;
+    padding: 16px 18px;
+    margin-bottom: 22px;
+}
+
+.ofi-datos-page .ofi-card .ofi-validacion-box p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.ofi-datos-page .ofi-campos input:focus::placeholder {
+    color: transparent;
+}
+
+.ofi-datos-page .ofi-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+/* MENSAJES */
+
+.ofi-datos-page .ofi-mensaje {
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+.ofi-datos-page .ofi-mensaje[hidden] {
+    display: none;
+}
+
+.ofi-datos-page .ofi-mensaje-error {
+    background: #FCEBEC;
+    color: #A52C32;
+    border: 1px solid #E8B9BD;
+}
+
+.ofi-datos-page .ofi-mensaje-exito {
+    background: #E8F3ED;
+    color: #4A5D45;
+    border: 1px solid #BFD6C5;
+}
+
+/* ==========================================
+   ALERTA DE DUPLICIDAD
+   ========================================== */
+
+.ofi-modal-duplicidad {
+    width: min(850px, 92vw);
+    max-height: 90vh;
+    padding: 28px;
+    border: 1px solid #DDE4DF;
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: #5D5E5F;
+    font-family: inherit;
+    overflow-y: auto;
+}
+
+.ofi-modal-duplicidad::backdrop {
+    background: rgba(0, 0, 0, .45);
+}
+
+.ofi-modal-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.ofi-modal-header i {
+    color: #B89758;
+    font-size: 27px;
+}
+
+.ofi-modal-header h2 {
+    color: #5D5E5F;
+    font-size: 21px;
+    font-weight: 500;
+    margin: 0;
+}
+
+.ofi-modal-duplicidad p {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.ofi-tabla-responsive {
+    overflow-x: auto;
+    margin: 20px 0;
+}
+
+.ofi-tabla-duplicidad {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    text-align: left;
+}
+
+.ofi-tabla-duplicidad th {
+    background: #E8F3ED;
+    color: #4A5D45;
+    font-weight: 600;
+    padding: 12px;
+    border-bottom: 1px solid #DDE4DF;
+}
+
+.ofi-tabla-duplicidad td {
+    padding: 12px;
+    border-bottom: 1px solid #DDE4DF;
+}
+
+.ofi-modal-nota {
+    padding: 14px;
+    border-radius: 6px;
+    background: #F1EFE7;
+}
+
+.ofi-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+}
+
+.ofi-modal-actions .ofi-button {
+    font-family: inherit;
+    min-height: 44px;
+}
+
+#mensaje-modal {
+    color: #A52C32;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 760px) {
+
+    .ofi-datos-page .ofi-campos {
+        grid-template-columns: 1fr;
+        width: 100%;
+    }
+
+    .ofi-datos-page .ofi-promovente-card {
+        padding: 22px;
+    }
+
+    .ofi-modal-actions {
+        flex-direction: column;
+    }
+}
+/* ==========================================
+   PLACEHOLDERS GENERALES DE OFICIALÍA
+   ========================================== */
+
+.ofi-page input::placeholder,
+.ofi-page textarea::placeholder {
+    color: #829087;
+    opacity: 1;
+}
+
+.ofi-page input:focus::placeholder,
+.ofi-page textarea:focus::placeholder {
+    color: transparent;
+}
+/* ==========================================
+   VISTAS 08, 09 Y 10
+   ========================================== */
+
+.ofi-flujo-page .ofi-shell {
+    min-height: 100vh;
+}
+
+.ofi-flujo-page #ofi-sidebar-contenedor {
+    display: contents;
+}
+
+.ofi-flujo-page #ofi-topbar-contenedor {
+    display: contents;
+}
+
+.ofi-flujo-page .ofi-promovente-card {
+    padding: 28px 32px 30px;
+}
+
+.ofi-flujo-page .ofi-campos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 24px;
+    margin-bottom: 22px;
+}
+
+.ofi-flujo-page .ofi-campos input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.ofi-flujo-page input::placeholder,
+.ofi-flujo-page textarea::placeholder {
+    color: #829087;
+    opacity: 1;
+}
+
+.ofi-flujo-page input:focus::placeholder,
+.ofi-flujo-page textarea:focus::placeholder {
+    color: transparent;
+}
+
+.ofi-flujo-page input[readonly] {
+    background: #FFFFFF;
+    cursor: default;
+}
+
+.ofi-flujo-page .ofi-button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+/* ALERTAS */
+
+.ofi-flujo-alerta {
+    padding: 18px 20px;
+    border-radius: 8px;
+    margin: 20px 0 24px;
+    background: #F7F6F3;
+}
+
+.ofi-flujo-alerta h3 {
+    font-size: 15px;
+    font-weight: 500;
+    margin: 0 0 10px;
+    color: #4A5D45;
+}
+
+.ofi-flujo-alerta p {
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+    color: #5D5E5F;
+}
+
+.ofi-flujo-alerta-error {
+    background: #FCEBE7;
+}
+
+.ofi-flujo-alerta-error h3 {
+    color: #B53930;
+}
+
+.ofi-flujo-alerta-exito {
+    background: #E8F3ED;
+}
+
+.ofi-flujo-alerta-exito h3 {
+    color: #4A5D45;
+}
+
+/* TABLA DE COINCIDENCIAS */
+
+.ofi-flujo-tabla-responsive {
+    width: 100%;
+    overflow-x: auto;
+    margin: 20px 0;
+}
+
+.ofi-flujo-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+    color: #5D5E5F;
+}
+
+.ofi-flujo-tabla th {
+    font-weight: 500;
+    padding: 12px 10px;
+    border-bottom: 1px solid #DDE4DF;
+}
+
+.ofi-flujo-tabla td {
+    padding: 14px 10px;
+    border-bottom: 1px solid #E9EDE9;
+}
+
+.ofi-fila-seleccionable {
+    cursor: pointer;
+    transition: background .15s ease;
+}
+
+.ofi-fila-seleccionable:hover {
+    background: #F4F7F5;
+}
+
+.ofi-fila-seleccionada {
+    background: #E8F3ED !important;
+}
+
+/* BOTONES DE LA VISTA 08 */
+
+.ofi-flujo-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+
+.ofi-flujo-actions .ofi-button {
+    width: 190px;
+    max-width: 100%;
+    min-height: 44px;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+/* DETALLE DE COINCIDENCIA */
+
+.ofi-flujo-detalle {
+    background: #F7F6F3;
+    border-radius: 8px;
+    padding: 18px;
+    margin-top: 20px;
+}
+
+.ofi-flujo-detalle p {
+    margin: 0 0 12px;
+    overflow-wrap: anywhere;
+}
+
+.ofi-flujo-detalle strong {
+    color: #4A5D45;
+}
+
+#mensaje-detalle {
+    color: #B53930;
+}
+
+/* MENSAJES GENERALES */
+
+.ofi-flujo-mensaje {
+    padding: 14px 18px;
+    margin: 18px 0;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.ofi-flujo-mensaje[hidden] {
+    display: none;
+}
+
+.ofi-flujo-error {
+    background: #FCEBEC;
+    color: #A52C32;
+    border: 1px solid #E8B9BD;
+}
+
+.ofi-flujo-exito {
+    background: #E8F3ED;
+    color: #4A5D45;
+    border: 1px solid #BFD6C5;
+}
+
+.ofi-flujo-info {
+    background: #F4F7F5;
+    color: #4A5D45;
+    border: 1px solid #DDE4DF;
+}
+
+/* ==========================================
+   VISTA 09 - DOCUMENTOS Y ANEXOS
+   ========================================== */
+
+.ofi-carga-documentos {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+}
+
+.ofi-zona-archivos {
+    width: 470px;
+    max-width: 100%;
+    min-height: 58px;
+    padding: 18px;
+    box-sizing: border-box;
+    border: 1px solid #DDE4DF;
+    border-radius: 7px;
+    background: #F7F6F3;
+    color: #5D5E5F;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+.ofi-zona-archivos:hover,
+.ofi-zona-activa {
+    background: #E8F3ED;
+    border-color: #4A5D45;
+}
+
+.ofi-carga-documentos .ofi-button {
+    width: 190px;
+    min-height: 44px;
+    font-family: inherit;
+}
+
+.ofi-documentos-contador {
+    font-size: 13px;
+    color: #5D5E5F;
+    margin: 22px 0 18px;
+}
+
+.ofi-archivo-fila {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid #DDE4DF;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    background: #FFFFFF;
+}
+
+.ofi-archivo-fila > i {
+    font-size: 24px;
+    color: #B53930;
+}
+
+.ofi-archivo-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ofi-archivo-info strong {
+    color: #4A5D45;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.ofi-archivo-info small {
+    color: #64746C;
+    font-size: 12px;
+}
+
+.ofi-archivo-eliminar {
+    background: transparent;
+    border: none;
+    color: #A52C32;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+/* ==========================================
+   VISTA 10 - DUPLICIDAD CONFIRMADA
+   ========================================== */
+
+.ofi-bloqueo-informacion {
+    margin: 22px 0;
+}
+
+.ofi-bloqueo-informacion h3 {
+    color: #5D5E5F;
+    font-size: 17px;
+    font-weight: 500;
+    margin-bottom: 20px;
+}
+
+.ofi-bloqueo-informacion p {
+    color: #5D5E5F;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 760px) {
+
+    .ofi-flujo-page .ofi-campos {
+        grid-template-columns: 1fr;
+    }
+
+    .ofi-flujo-page .ofi-promovente-card {
+        padding: 22px;
+    }
+
+    .ofi-flujo-actions .ofi-button {
+        width: 100%;
+    }
+
+    .ofi-carga-documentos {
+        flex-direction: column;
+    }
+
+    .ofi-zona-archivos {
+        width: 100%;
+    }
+
+    .ofi-carga-documentos .ofi-button {
+        width: 100%;
+    }
+
+    .ofi-flujo-tabla {
+        min-width: 550px;
+    }
+
+}

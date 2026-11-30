@@ -180,9 +180,17 @@ public class DuplicidadOficioServlet extends HttpServlet {
             throw new IllegalArgumentException(
                     "Selecciona una materia válida.");
         }
-        if (nombreDemandado.isBlank()) {
+        boolean demandanteIdentificado =
+                !nombrePromovente.isBlank()
+                || !curpRfcPromovente.isBlank();
+
+        boolean demandadoIdentificado =
+                !nombreDemandado.isBlank()
+                || !curpRfcDemandado.isBlank();
+
+        if (!demandanteIdentificado && !demandadoIdentificado) {
             throw new IllegalArgumentException(
-                    "El nombre del demandado es obligatorio para verificar coincidencias.");
+                    "Debe identificarse al menos una de las partes para verificar coincidencias.");
         }
         return new Consulta(
                 nombrePromovente, curpRfcPromovente, nombreDemandado,

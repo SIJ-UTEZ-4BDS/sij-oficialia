@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>SIJ Morelos | Dictamen de procedencia</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link href="../../assets/css/oficialia-ui.css"
+          rel="stylesheet">
+
+    <link href="../../assets/css/registro-final.css"
+          rel="stylesheet">
+
+</head>
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page">
+
+<div class="ofi-shell">
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+    <div class="ofi-main">
+
+        <div id="ofi-topbar-contenedor"></div>
+
+        <main class="ofi-content">
+
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+                <h1 class="ofi-title">
+                    Dictamen de procedencia
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Paso 8 de 8 · Decisión de Oficialía
+                </p>
+
+                <section class="ofi-card ofi-promovente-card">
+
+                    <h2>
+                        ¿La solicitud es procedente?
+                    </h2>
+
+                    <div class="ofi-final-alerta">
+
+                        <h3>Procede</h3>
+
+                        <p>
+                            El folio identifica la recepción;
+                            si procede, se genera el expediente
+                            y Oficialía asigna automáticamente
+                            una Mesa compatible.
+                        </p>
+
+                    </div>
+
+                    <div class="ofi-final-alerta">
+
+                        <h3>No procede</h3>
+
+                        <p>
+                            Se conserva el folio y el motivo
+                            de improcedencia; no se genera
+                            expediente ni se asigna Mesa.
+                        </p>
+
+                    </div>
+
+                    <div class="ofi-campos">
+
+                        <label>
+
+                            Materia registrada
+
+                            <input type="text"
+                                   id="materia"
+                                   readonly>
+
+                        </label>
+
+                        <label>
+
+                            Resultado de la validación
+
+                            <input type="text"
+                                   id="resultado"
+                                   readonly>
+
+                        </label>
+
+                    </div>
+
+                    <div id="mensaje-final"
+                         role="alert"
+                         hidden></div>
+
+                    <div class="ofi-final-actions">
+
+                        <button class="ofi-button ofi-button-primary"
+                                id="btn-procede"
+                                type="button"
+                                disabled>
+
+                            Registrar como procedente
+
+                        </button>
+
+                        <button class="ofi-button"
+                                id="btn-no-procede"
+                                type="button"
+                                disabled>
+
+                            No procede
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+<script src="../../assets/js/oficialia/registro-final.js"></script>
+
+<script>
+
+    let demanda = null;
+
+    const btnProcede =
+        document.getElementById('btn-procede');
+
+    const btnNoProcede =
+        document.getElementById('btn-no-procede');
+
+    async function iniciarPantalla() {
+
+        try {
+
+            demanda =
+                await RegistroFinal.iniciarTramite(true);
+
+            if (!demanda) return;
+
+            const documentos =
+                RegistroFinal.leerSeleccion(demanda);
+
+            if (documentos === null) {
+
+                location.replace(
+                    'documentos-anexos.html'
+                );
+
+                return;
+
+            }
+
+            RegistroFinal.llenar(
+                'materia',
+                demanda.materia
+            );
+
+            RegistroFinal.llenar(
+                'resultado',
+
+                demanda.estadoDuplicidad ===
+                'ASUNTO_DIFERENTE'
+
+                    ? 'Coincidencias revisadas'
+
+                    : 'Sin duplicidad'
+            );
+
+            btnProcede.disabled = false;
+
+            btnNoProcede.disabled = false;
+
+        } catch (error) {
+
+            RegistroFinal.mensaje(error.message);
+
+        }
+
+    }
+
+    btnProcede.addEventListener('click', () => {
+
+        if (!demanda) return;
+
+        if (!confirm(
+            '¿Confirmas que la solicitud es procedente?'
+        )) return;
+
+        RegistroFinal.guardar(
+            'oficialia_dictamen_borrador',
+            {
+                firma: RegistroFinal.firma(demanda),
+                decision: 'PROCEDENTE'
+            }
+        );
+
+        RegistroFinal.mensaje(
+            'El dictamen fue seleccionado. ' +
+            'El registro definitivo y la carga de anexos ' +
+            'todavía requieren integración con el servidor.',
+            'info'
+        );
+
+    });
+
+    btnNoProcede.addEventListener('click', () => {
+
+        if (!demanda) return;
+
+        RegistroFinal.guardar(
+            'oficialia_dictamen_borrador',
+            {
+                firma: RegistroFinal.firma(demanda),
+                decision: 'IMPROCEDENTE'
+            }
+        );
+
+        location.href =
+            'registro-improcedente.html';
+
+    });
+
+    iniciarPantalla();
+
+</script>
+
+</body>
+</html>

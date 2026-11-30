@@ -31,7 +31,7 @@ public class OficioMesaDAO {
     }
 
     /**
-     * Crea el almacén de expedientes de la captura nueva.
+     * Crea el almacâ”œÂ®n de expedientes de la captura nueva.
      */
     public void crearTablas() throws SQLException {
 
@@ -295,7 +295,7 @@ public class OficioMesaDAO {
     }
 
     /**
-     * Consulta expedientes del juzgado de la sesión.
+     * Consulta expedientes del juzgado de la sesiâ”œâ”‚n.
      */
     public List<Map<String, Object>> consultarExpedientes(
             int idJuzgado,
@@ -603,7 +603,7 @@ public class OficioMesaDAO {
                 String correo,
                 String direccionComponentesJson) throws SQLException {
             if (idRegistro <= 0) {
-                throw new IllegalArgumentException("El expediente no es válido.");
+                throw new IllegalArgumentException("El expediente no es vâ”œÃ­lido.");
             }
             JsonObject componentes = parsearPartes(direccionComponentesJson);
             String direccion = formatearDireccion(componentes);
@@ -617,7 +617,7 @@ public class OficioMesaDAO {
                     || (telefonoNormalizado.isBlank()
                     && correoNormalizado.isBlank())) {
                 throw new IllegalArgumentException(
-                        "Proporciona un teléfono válido o un correo electrónico válido.");
+                        "Proporciona un telâ”œÂ®fono vâ”œÃ­lido o un correo electrâ”œâ”‚nico vâ”œÃ­lido.");
             }
 
             try (Connection conn = ConexionMySQL.getConnection()) {
@@ -638,7 +638,7 @@ public class OficioMesaDAO {
                         try (ResultSet rs = ps.executeQuery()) {
                             if (!rs.next()) {
                                 throw new IllegalArgumentException(
-                                        "El expediente no existe en su juzgado o está archivado.");
+                                        "El expediente no existe en su juzgado o estâ”œÃ­ archivado.");
                             }
                             direccionAnterior =
                                     rs.getString("direccion_completa");
@@ -728,7 +728,7 @@ public class OficioMesaDAO {
                                 idMateria, idMesa, estatus, partesResumen, tipoParte);
                     } else {
                         throw new IllegalArgumentException(
-                                "La fuente del expediente no es válida.");
+                                "La fuente del expediente no es vâ”œÃ­lida.");
                     }
                     conn.commit();
                 } catch (SQLException | IllegalArgumentException e) {
@@ -770,7 +770,7 @@ public class OficioMesaDAO {
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
                         throw new IllegalArgumentException(
-                                "El expediente no existe en su juzgado o está archivado.");
+                                "El expediente no existe en su juzgado o estâ”œÃ­ archivado.");
                     }
                     oldFolio = rs.getString("folio");
                     oldMateria = rs.getInt("id_materia");
@@ -840,7 +840,7 @@ public class OficioMesaDAO {
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
                         throw new IllegalArgumentException(
-                                "El expediente legado no existe en su juzgado o está archivado.");
+                                "El expediente legado no existe en su juzgado o estâ”œÃ­ archivado.");
                     }
                     folio = rs.getString("numero_expediente");
                     oldMateria = rs.getInt("id_materia");
@@ -854,7 +854,7 @@ public class OficioMesaDAO {
                     || partesResumen.length() > 255 || tipoParte == null
                     || tipoParte.isBlank() || tipoParte.length() > 60) {
                 throw new IllegalArgumentException(
-                        "Los datos del expediente legado no son válidos.");
+                        "Los datos del expediente legado no son vâ”œÃ­lidos.");
             }
             try (PreparedStatement ps = conn.prepareStatement("""
                     UPDATE oficialia_expedientes
@@ -937,7 +937,7 @@ public class OficioMesaDAO {
                 modulo = "OFICIALIA_LEGADO";
             } else {
                 throw new IllegalArgumentException(
-                        "La fuente del expediente no es válida.");
+                        "La fuente del expediente no es vâ”œÃ­lida.");
             }
             try (Connection conn = ConexionMySQL.getConnection()) {
                 conn.setAutoCommit(false);
@@ -954,7 +954,7 @@ public class OficioMesaDAO {
                         try (ResultSet rs = ps.executeQuery()) {
                             if (!rs.next()) {
                                 throw new IllegalArgumentException(
-                                        "El expediente no existe en su juzgado o ya está archivado.");
+                                        "El expediente no existe en su juzgado o ya estâ”œÃ­ archivado.");
                             }
                             folio = rs.getString(1);
                             idMesa = rs.getInt(2);
@@ -1002,11 +1002,11 @@ public class OficioMesaDAO {
                 modulo = "OFICIALIA_LEGADO";
             } else {
                 throw new IllegalArgumentException(
-                        "La fuente del expediente no es válida.");
+                        "La fuente del expediente no es vâ”œÃ­lida.");
             }
             if (id <= 0) {
                 throw new IllegalArgumentException(
-                        "El expediente no es válido.");
+                        "El expediente no es vâ”œÃ­lido.");
             }
 
             try (Connection conn = ConexionMySQL.getConnection()) {
@@ -1022,7 +1022,7 @@ public class OficioMesaDAO {
                         try (ResultSet rs = ps.executeQuery()) {
                             if (!rs.next()) {
                                 throw new IllegalArgumentException(
-                                        "El expediente no está archivado o no pertenece a su juzgado.");
+                                        "El expediente no estâ”œÃ­ archivado o no pertenece a su juzgado.");
                             }
                             int mesa = rs.getInt("id_mesa");
                             idMesa = rs.wasNull() ? null : mesa;
@@ -1282,6 +1282,83 @@ public class OficioMesaDAO {
         }
     }
 
+    public Map<String, Object> consultarResumen(int idJuzgado)
+            throws SQLException {
+
+        Map<String, Object> resumen = new HashMap<>();
+
+        String sql = """
+            SELECT COUNT(*) AS registradas,
+                   COUNT(CASE WHEN id_mesa IS NULL THEN 1 END) AS pendientes,
+                   COUNT(id_mesa) AS asignadas,
+                   COUNT(CASE
+                       WHEN UPPER(TRIM(estatus)) IN (
+                           'EN REVISION',
+                           'EN REVISIÓN',
+                           'EN_REVISION',
+                           'EN_REVISIÓN'
+                       ) THEN 1
+                   END) AS en_revision
+            FROM oficialia_registros
+            WHERE id_juzgado = ? AND activo = 1
+            """;
+
+        try (Connection conn = ConexionMySQL.getConnection()) {
+
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+                ps.setInt(1, idJuzgado);
+
+                try (ResultSet rs = ps.executeQuery()) {
+
+                    if (rs.next()) {
+
+                        resumen.put("registradas",
+                                rs.getLong("registradas"));
+
+                        resumen.put("pendientes",
+                                rs.getLong("pendientes"));
+
+                        resumen.put("asignadas",
+                                rs.getLong("asignadas"));
+
+                        resumen.put("enRevision",
+                                rs.getLong("en_revision"));
+                    }
+                }
+            }
+
+            String sqlDuplicidades = """
+                SELECT COUNT(*) AS total
+                FROM auditoria_historial
+                WHERE BINARY modulo_origen = BINARY ?
+                  AND campo_modificado IN (
+                      'DUPLICIDAD_CANCELADA',
+                      'DUPLICIDAD_CONTINUAR',
+                      'DUPLICIDAD_ADMITIDA'
+                  )
+                """;
+
+            try (PreparedStatement ps =
+                         conn.prepareStatement(sqlDuplicidades)) {
+
+                ps.setString(1,
+                        "OFICIALIA_JUZGADO_" + idJuzgado);
+
+                try (ResultSet rs = ps.executeQuery()) {
+
+                    if (rs.next()) {
+
+                        resumen.put("duplicidades",
+                                rs.getLong("total"));
+                    }
+                }
+            }
+        }
+
+        return resumen;
+    }
+
     public Map<String, Object> consultarHistorial(int idJuzgado)
             throws SQLException {
         List<Map<String, Object>> expedientes = new ArrayList<>();
@@ -1422,10 +1499,10 @@ public class OficioMesaDAO {
             }
         } catch (JsonParseException e) {
             throw new IllegalArgumentException(
-                    "Los datos de las partes no tienen un formato válido.", e);
+                    "Los datos de las partes no tienen un formato vâ”œÃ­lido.", e);
         }
         throw new IllegalArgumentException(
-                "Los datos de las partes no tienen un formato válido.");
+                "Los datos de las partes no tienen un formato vâ”œÃ­lido.");
     }
 
     private String textoParte(

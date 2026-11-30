@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>SIJ Morelos | Revisión de coincidencias</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link href="../../assets/css/oficialia-ui.css"
+          rel="stylesheet">
+
+</head>
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page">
+
+<div class="ofi-shell">
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+    <div class="ofi-main">
+
+        <div id="ofi-topbar-contenedor"></div>
+
+        <main class="ofi-content">
+
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+                <h1 class="ofi-title">
+                    Revisión de coincidencias
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Paso 5 de 8 · Validar coincidencias antes de cargar anexos
+                </p>
+
+                <section class="ofi-card ofi-promovente-card">
+
+                    <h2>
+                        Búsqueda estatal de duplicidad
+                    </h2>
+
+                    <!-- ALERTA -->
+
+                    <div id="alerta-coincidencias"
+                         class="ofi-flujo-alerta">
+
+                        <h3 id="titulo-alerta">
+                            Consultando coincidencias...
+                        </h3>
+
+                        <p id="texto-alerta">
+                            Se están verificando los registros judiciales.
+                        </p>
+
+                    </div>
+
+                    <!-- DATOS CONSULTADOS -->
+
+                    <div class="ofi-campos">
+
+                        <label>
+
+                            Identificador
+
+                            <input type="text"
+                                   id="identificador"
+                                   readonly>
+
+                        </label>
+
+                        <label>
+
+                            Materia
+
+                            <input type="text"
+                                   id="materia"
+                                   readonly>
+
+                        </label>
+
+                    </div>
+
+                    <!-- TABLA DE COINCIDENCIAS -->
+
+                    <div class="ofi-flujo-tabla-responsive">
+
+                        <table class="ofi-flujo-tabla">
+
+                            <thead>
+
+                            <tr>
+
+                                <th>Folio parcialmente oculto</th>
+
+                                <th>Juzgado de origen</th>
+
+                                <th>Materia</th>
+
+                                <th>Estado</th>
+
+                            </tr>
+
+                            </thead>
+
+                            <tbody id="tabla-coincidencias">
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <!-- MENSAJES -->
+
+                    <div id="mensaje-revision"
+                         role="status"
+                         aria-live="polite"
+                         hidden>
+                    </div>
+
+                    <!-- BOTONES -->
+
+                    <div class="ofi-flujo-actions">
+
+                        <button class="ofi-button ofi-button-primary"
+                                id="btn-revisar"
+                                type="button"
+                                disabled>
+
+                            Revisar coincidencia
+
+                        </button>
+
+                        <button class="ofi-button ofi-button-primary"
+                                id="btn-mismo-asunto"
+                                type="button"
+                                disabled>
+
+                            Mismo asunto
+
+                        </button>
+
+                        <button class="ofi-button ofi-button-primary"
+                                id="btn-sin-coincidencias"
+                                type="button"
+                                disabled>
+
+                            Sin coincidencias
+
+                        </button>
+
+                        <a class="ofi-button"
+                           href="datos-demanda.html">
+
+                            Regresar
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<!-- VENTANA DE REVISION -->
+
+<dialog id="modal-revision"
+        class="ofi-modal-duplicidad">
+
+    <h2>Detalle de coincidencia</h2>
+
+    <div id="detalle-coincidencia"
+         class="ofi-flujo-detalle">
+    </div>
+
+    <p id="mensaje-detalle"
+       role="alert">
+    </p>
+
+    <div class="ofi-modal-actions">
+
+        <button class="ofi-button"
+                id="btn-cerrar-modal"
+                type="button">
+
+            Cerrar
+
+        </button>
+
+        <button class="ofi-button ofi-button-primary"
+                id="btn-asunto-diferente"
+                type="button"
+                disabled>
+
+            Asunto diferente
+
+        </button>
+
+    </div>
+
+</dialog>
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+
+<script>
+
+    let demanda = null;
+
+    let sesion = null;
+
+    let coincidencias = [];
+
+    let seleccionado = null;
+
+    let revisadas = new Set();
+
+    let detalleDisponible = false;
+
+    let ocupado = false;
+
+    const btnRevisar =
+        document.getElementById('btn-revisar');
+
+    const btnMismo =
+        document.getElementById('btn-mismo-asunto');
+
+    const btnSin =
+        document.getElementById('btn-sin-coincidencias');
+
+    const modal =
+        document.getElementById('modal-revision');
+
+    const btnDiferente =
+        document.getElementById('btn-asunto-diferente');
+
+    function actualizarBotones() {
+
+        btnRevisar.disabled =
+            ocupado || coincidencias.length === 0;
+
+        btnMismo.disabled =
+            ocupado ||
+            seleccionado === null ||
+            !detalleDisponible;
+
+        btnSin.disabled =
+            ocupado ||
+            coincidencias.some((item, indice) =>
+                !revisadas.has(indice)
+            );
+
+    }
+
+    // MOSTRAR ALERTA
+
+    function actualizarAlerta() {
+
+        const alerta =
+            document.getElementById('alerta-coincidencias');
+
+        const titulo =
+            document.getElementById('titulo-alerta');
+
+        const texto =
+            document.getElementById('texto-alerta');
+
+        if (coincidencias.length === 0) {
+
+            alerta.className =
+                'ofi-flujo-alerta ofi-flujo-alerta-exito';
+
+            titulo.textContent =
+                'No se encontraron coincidencias';
+
+            texto.textContent =
+                'La búsqueda no encontró registros coincidentes. Puedes continuar con la documentación.';
+
+        } else {
+
+            alerta.className =
+                'ofi-flujo-alerta ofi-flujo-alerta-error';
+
+            titulo.textContent =
+                'Posible coincidencia: requiere revisión';
+
+            texto.textContent =
+                'Verifica identidad, materia y hechos. La misma persona puede presentar demandas distintas; no bloquear sin confirmar.';
+
+        }
+    }
+
+    // MOSTRAR TABLA
+
+    function mostrarTabla() {
+
+        const tabla =
+            document.getElementById('tabla-coincidencias');
+
+        tabla.replaceChildren();
+
+        if (coincidencias.length === 0) {
+
+            const fila = document.createElement('tr');
+
+            const celda = document.createElement('td');
+
+            celda.colSpan = 4;
+
+            celda.textContent =
+                'No se encontraron expedientes coincidentes.';
+
+            fila.appendChild(celda);
+
+            tabla.appendChild(fila);
+
+            return;
+        }
+
+        coincidencias.forEach((item, indice) => {
+
+            const fila = document.createElement('tr');
+
+            fila.tabIndex = 0;
+
+            fila.classList.add('ofi-fila-seleccionable');
+
+            const valores = [
+
+                FlujoOficialia.protegerFolio(item.folio),
+
+                item.juzgado || 'No disponible',
+
+                item.materia || 'No disponible',
+
+                revisadas.has(indice)
+                    ? 'REVISADA'
+                    : 'ACTIVA'
+
+            ];
+
+            valores.forEach(valor => {
+
+                const celda = document.createElement('td');
+
+                celda.textContent = valor;
+
+                fila.appendChild(celda);
+
+            });
+
+            function seleccionar() {
+
+                seleccionado = indice;
+
+                detalleDisponible = false;
+
+                tabla.querySelectorAll('tr')
+                    .forEach(elemento => {
+
+                        elemento.classList.remove(
+                            'ofi-fila-seleccionada'
+                        );
+
+                    });
+
+                fila.classList.add(
+                    'ofi-fila-seleccionada'
+                );
+
+                actualizarBotones();
+
+            }
+
+            fila.addEventListener(
+                'click',
+                seleccionar
+            );
+
+            fila.addEventListener('keydown', evento => {
+
+                if (evento.key === 'Enter' ||
+                    evento.key === ' ') {
+
+                    evento.preventDefault();
+
+                    seleccionar();
+
+                }
+            });
+
+            tabla.appendChild(fila);
+
+        });
+    }
+
+    // REVISAR COINCIDENCIA
+
+    btnRevisar.addEventListener('click', async () => {
+
+        if (seleccionado === null) {
+
+            alert(
+                'Selecciona primero un expediente de la tabla.'
+            );
+
+            return;
+        }
+
+        const item = coincidencias[seleccionado];
+
+        const detalle =
+            document.getElementById('detalle-coincidencia');
+
+        const mensaje =
+            document.getElementById('mensaje-detalle');
+
+        detalle.replaceChildren();
+
+        mensaje.textContent = '';
+
+        detalleDisponible = false;
+
+        btnDiferente.disabled = true;
+
+        actualizarBotones();
+
+        function agregarDato(etiqueta, valor) {
+
+            const parrafo = document.createElement('p');
+
+            const titulo = document.createElement('strong');
+
+            titulo.textContent = etiqueta + ': ';
+
+            parrafo.appendChild(titulo);
+
+            parrafo.appendChild(
+                document.createTextNode(
+                    String(valor || 'No disponible')
+                )
+            );
+
+            detalle.appendChild(parrafo);
+        }
+
+        agregarDato(
+            'Folio',
+            FlujoOficialia.protegerFolio(item.folio)
+        );
+
+        agregarDato('Juzgado', item.juzgado);
+
+        agregarDato('Distrito', item.distrito);
+
+        agregarDato('Materia', item.materia);
+
+        agregarDato(
+            'Criterios',
+            Array.isArray(item.similitudes)
+                ? item.similitudes.join(', ')
+                : item.similitudes
+        );
+
+        modal.showModal();
+
+        try {
+
+            const respuesta =
+                await FlujoOficialia.consultarDuplicidad(
+                    'detalle',
+                    FlujoOficialia.prepararConsulta(demanda)
+                );
+
+            const registro = respuesta.detalles?.find(
+                elemento =>
+                    elemento.idCoincidencia ===
+                    item.idCoincidencia &&
+                    elemento.fuente === item.fuente
+            );
+
+            if (!registro) {
+                throw new Error(
+                    'No se encontró el detalle del expediente.'
+                );
+            }
+
+            agregarDato(
+                'Descripción de los hechos',
+                registro.descripcion
+            );
+
+            if (registro.partes &&
+                typeof registro.partes === 'object') {
+
+                agregarDato(
+                    'Demandante',
+                    registro.partes.promovente?.nombreCompleto
+                );
+
+                agregarDato(
+                    'Demandado',
+                    registro.partes.demandado?.nombreCompleto
+                );
+
+            } else {
+
+                agregarDato(
+                    'Partes',
+                    registro.partes
+                );
+            }
+
+            detalleDisponible = true;
+
+            btnDiferente.disabled = false;
+
+            actualizarBotones();
+
+        } catch (error) {
+
+            mensaje.textContent = error.message;
+
+        }
+    });
+
+    document.getElementById('btn-cerrar-modal')
+        .addEventListener('click', () => {
+
+            modal.close();
+
+        });
+
+    // MARCAR COMO ASUNTO DIFERENTE
+
+    btnDiferente.addEventListener('click', () => {
+
+        if (!detalleDisponible ||
+            seleccionado === null) {
+
+            return;
+        }
+
+        revisadas.add(seleccionado);
+
+        seleccionado = null;
+
+        detalleDisponible = false;
+
+        modal.close();
+
+        mostrarTabla();
+
+        actualizarBotones();
+
+    });
+
+    // MISMO ASUNTO CONFIRMADO
+
+    btnMismo.addEventListener('click', async () => {
+
+        if (seleccionado === null ||
+            !detalleDisponible ||
+            ocupado) {
+
+            return;
+        }
+
+        const confirmar = confirm(
+            '¿Confirmas que se trata del mismo asunto? ' +
+            'No se permitirá generar otro expediente.'
+        );
+
+        if (!confirmar) return;
+
+        ocupado = true;
+
+        actualizarBotones();
+
+        try {
+
+            await FlujoOficialia.consultarDuplicidad(
+                'decision',
+                FlujoOficialia.prepararConsulta(demanda),
+                {
+                    decision: 'CANCELAR'
+                }
+            );
+
+            FlujoOficialia.guardar(
+                'oficialia_duplicidad_confirmada',
+                coincidencias[seleccionado]
+            );
+
+            FlujoOficialia.guardar(
+                'oficialia_duplicidad_decision',
+                'BLOQUEADO'
+            );
+
+            sessionStorage.removeItem(
+                'oficialia_parte1_validada'
+            );
+
+            location.href =
+                'duplicidad-bloqueo.html';
+
+        } catch (error) {
+
+            FlujoOficialia.mostrarMensaje(
+                'mensaje-revision',
+                error.message
+            );
+
+        } finally {
+
+            ocupado = false;
+
+            actualizarBotones();
+
+        }
+    });
+
+    // CONTINUAR SIN DUPLICIDAD CONFIRMADA
+
+    btnSin.addEventListener('click', async () => {
+
+        if (ocupado ||
+            coincidencias.some((item, indice) =>
+                !revisadas.has(indice)
+            )) {
+
+            return;
+        }
+
+        ocupado = true;
+
+        actualizarBotones();
+
+        try {
+
+            if (coincidencias.length > 0) {
+
+                await FlujoOficialia.consultarDuplicidad(
+                    'decision',
+                    FlujoOficialia.prepararConsulta(demanda),
+                    {
+                        decision: 'CONTINUAR'
+                    }
+                );
+            }
+
+            demanda.estadoDuplicidad =
+                coincidencias.length > 0
+                    ? 'ASUNTO_DIFERENTE'
+                    : 'SIN_COINCIDENCIAS';
+
+            FlujoOficialia.guardar(
+                'oficialia_demanda_borrador',
+                demanda
+            );
+
+            FlujoOficialia.guardar(
+                'oficialia_duplicidad_decision',
+                'AUTORIZADO'
+            );
+
+            sessionStorage.removeItem(
+                'oficialia_duplicidad_confirmada'
+            );
+
+            location.href =
+                'documentos-anexos.html';
+
+        } catch (error) {
+
+            FlujoOficialia.mostrarMensaje(
+                'mensaje-revision',
+                error.message
+            );
+
+        } finally {
+
+            ocupado = false;
+
+            actualizarBotones();
+
+        }
+    });
+
+    // INICIAR PANTALLA
+
+    async function iniciarPantalla() {
+
+        try {
+
+            sesion = await FlujoOficialia.iniciar();
+
+            if (!sesion) return;
+
+            demanda = FlujoOficialia.leer(
+                'oficialia_demanda_borrador'
+            );
+
+            if (!demanda ||
+                Number(demanda.idJuzgado) !==
+                Number(sesion.idJuzgado)) {
+
+                location.replace(
+                    'datos-demanda.html'
+                );
+
+                return;
+            }
+
+            document.getElementById(
+                'identificador'
+            ).value =
+
+                demanda.promovente?.curpRfc ||
+                demanda.demandado?.curpRfc ||
+                'No proporcionado';
+
+            document.getElementById(
+                'materia'
+            ).value = demanda.materia || '';
+
+            // REALIZAR NUEVAMENTE LA CONSULTA REAL
+
+            const respuesta =
+                await FlujoOficialia.consultarDuplicidad(
+                    'buscar',
+                    FlujoOficialia.prepararConsulta(demanda)
+                );
+
+            if (!Array.isArray(respuesta.coincidencias)) {
+
+                throw new Error(
+                    'Respuesta de coincidencias inválida.'
+                );
+
+            }
+
+            coincidencias = respuesta.coincidencias;
+
+            FlujoOficialia.guardar(
+                'oficialia_coincidencias_borrador',
+                coincidencias
+            );
+
+            actualizarAlerta();
+
+            mostrarTabla();
+
+            actualizarBotones();
+
+        } catch (error) {
+
+            FlujoOficialia.mostrarMensaje(
+                'mensaje-revision',
+                error.message
+            );
+
+        }
+    }
+
+    iniciarPantalla();
+
+</script>
+
+</body>
+
+</html>

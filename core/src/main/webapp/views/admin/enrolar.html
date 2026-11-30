@@ -165,7 +165,7 @@
         const val = inputEl.value.trim();
         const errEl = document.getElementById('err-' + campo);
 
-        if (campo === 'telefono' && val && !/^[0-9]{10}\$/.test(val)) {
+        if (campo === 'telefono' && val && !/^[0-9]{10}$/.test(val)) {
             inputEl.classList.add('is-invalid');
             errEl.textContent = 'Ingrese un número de 10 dígitos.';
             erroresActivos[campo] = true;

@@ -132,9 +132,10 @@ public final class ValidacionDatosOficialia {
                     "El nombre del promovente es obligatorio.");
         }
         JsonObject demandado = demandadoElement.getAsJsonObject();
-        if (texto(demandado.get("nombreCompleto")).isBlank()) {
+        if (denunciaAnonima
+                && texto(demandado.get("nombreCompleto")).isBlank()) {
             throw new IllegalArgumentException(
-                    "El nombre del demandado es obligatorio.");
+                    "El nombre del demandado es obligatorio en una denuncia anónima.");
         }
         JsonElement tipoPersonaElemento = promovente.get("tipoPersona");
         if (tipoPersonaElemento != null
@@ -151,33 +152,96 @@ public final class ValidacionDatosOficialia {
             throw new IllegalArgumentException(
                     "El tipo de persona del promovente no es válido.");
         }
+        String identificadorPromovente =
+                texto(promovente.get("curpRfc"));
+
+        String identificadorDemandado =
+                texto(demandado.get("curpRfc"));
+
+        if (!denunciaAnonima) {
+
+            if (tipoPersona.isBlank()) {
+                throw new IllegalArgumentException(
+                        "El tipo de persona del demandante es obligatorio.");
+            }
+
+            if (identificadorPromovente.isBlank()) {
+                throw new IllegalArgumentException(
+                        "El CURP o RFC del demandante es obligatorio.");
+            }
+
+            if ("XAXX010101000".equalsIgnoreCase(identificadorPromovente)
+                    || "XEXX010101000".equalsIgnoreCase(identificadorPromovente)) {
+                throw new IllegalArgumentException(
+                        "No se permite un RFC genérico para identificar al demandante.");
+            }
+
+            validarIdentificador(
+                    identificadorPromovente,
+                    tipoPersona);
+
+        } else if (!texto(promovente.get("nombreCompleto")).isBlank()
+                || !identificadorPromovente.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Los datos del demandante deben omitirse en una denuncia anónima.");
+        }
+
         validarIdentificador(
-                texto(promovente.get("curpRfc")), tipoPersona);
-        validarIdentificador(texto(demandado.get("curpRfc")), "");
+                identificadorDemandado,
+                texto(demandado.get("tipoPersona")));
 
         JsonElement contactoElement = promovente.get("contacto");
-        if (contactoElement == null || !contactoElement.isJsonObject()) {
+
+        JsonObject contacto;
+
+        if (contactoElement == null || contactoElement.isJsonNull()) {
+
+            contacto = new JsonObject();
+
+            promovente.add("contacto", contacto);
+
+        } else if (contactoElement.isJsonObject()) {
+
+            contacto = contactoElement.getAsJsonObject();
+
+        } else {
+
             throw new IllegalArgumentException(
-                    "Se requiere un teléfono o correo electrónico de contacto.");
+                    "Los datos de contacto no tienen un formato válido.");
         }
-        JsonObject contacto = contactoElement.getAsJsonObject();
-        String telefonoOriginal = texto(contacto.get("telefono"));
-        String telefono = normalizarTelefono(telefonoOriginal);
+
+        String telefonoOriginal =
+                texto(contacto.get("telefono"));
+
+        String telefono =
+                normalizarTelefono(telefonoOriginal);
+
+        String correo =
+                texto(contacto.get("correoElectronico"))
+                        .toLowerCase(java.util.Locale.ROOT);
+
+        if (denunciaAnonima
+                && (!telefonoOriginal.isBlank() || !correo.isBlank())) {
+
+            throw new IllegalArgumentException(
+                    "No se deben incluir datos de contacto del demandante anónimo.");
+        }
+
         if (!telefonoOriginal.isBlank() && telefono.isBlank()) {
+
             throw new IllegalArgumentException(
-                    "El teléfono debe tener diez dígitos, con prefijo +52 opcional.");
+                    "El teléfono debe tener diez dígitos.");
         }
-        String correo = texto(contacto.get("correoElectronico"))
-                .toLowerCase(java.util.Locale.ROOT);
+
         if (!correo.isBlank() && !correoValido(correo)) {
+
             throw new IllegalArgumentException(
                     "El correo electrónico no tiene un formato válido.");
         }
-        if (telefono.isBlank() && correo.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Proporciona un teléfono válido o un correo electrónico válido.");
-        }
+
         contacto.addProperty("telefono", telefono);
+
         contacto.addProperty("correoElectronico", correo);
 
         JsonElement direccionElement = partes.get("direccionComponentes");
