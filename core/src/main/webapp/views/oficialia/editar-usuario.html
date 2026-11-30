@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+    <title>SIJ Morelos | Editar usuario</title>
+
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../assets/css/oficialia-ui.css">
+    <link rel="stylesheet" href="../../assets/css/registro-final.css">
+    <link rel="stylesheet" href="../../assets/css/administracion-oficialia.css">
+</head>
+
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page ofi-admin-page">
+
+
+<div class="ofi-shell">
+
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+
+    <div class="ofi-main">
+
+
+        <div id="ofi-topbar-contenedor"></div>
+
+
+        <main class="ofi-content">
+
+
+            <div class="ofi-container">
+
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+
+                <h1 class="ofi-title">
+                    Editar y controlar usuario
+                </h1>
+
+
+                <p class="ofi-description">
+                    Actualizar datos, controlar accesos y registrar auditoría
+                </p>
+
+
+                <section class="adm-card" id="contenido-admin" hidden>
+
+
+                    <form id="form-admin">
+
+
+                        <div class="adm-grid">
+
+
+                            <div class="adm-field">
+                                <label for="nombre">Nombre completo</label>
+                                <input id="nombre" name="nombre"
+                                       maxlength="150" required disabled>
+                            </div>
+
+
+                            <div class="adm-field">
+                                <label for="correo">Correo</label>
+                                <input id="correo" name="correo"
+                                       type="email" required disabled>
+                            </div>
+
+
+                            <div class="adm-field">
+                                <label for="rol">Rol</label>
+
+
+                                <select id="rol" name="rol" disabled>
+                                    <option value="">Sin usuario seleccionado</option>
+                                    <option value="OPERADOR_OFICIALIA">
+                                        OPERADOR_OFICIALIA
+                                    </option>
+                                </select>
+
+
+                            </div>
+
+
+                            <div class="adm-field">
+                                <label for="estado">Estado</label>
+
+
+                                <select id="estado" disabled>
+                                    <option value="">Sin consultar</option>
+                                    <option value="ACTIVO">ACTIVO</option>
+                                    <option value="INACTIVO">INACTIVO</option>
+                                </select>
+
+
+                            </div>
+
+
+                        </div>
+
+
+                        <div class="adm-actions">
+
+
+                            <button class="adm-btn adm-btn-primary"
+                                    type="submit" disabled>
+                                Guardar cambios
+                            </button>
+
+
+                            <button class="adm-btn"
+                                    type="button" disabled>
+                                Desactivar acceso
+                            </button>
+
+
+                            <button class="adm-btn"
+                                    type="button" disabled>
+                                Desbloquear cuenta
+                            </button>
+
+
+                            <a class="adm-btn" href="usuarios.html">
+                                Volver a usuarios
+                            </a>
+
+
+                        </div>
+
+
+                    </form>
+
+
+                </section>
+
+
+                <div id="mensaje-admin" class="adm-message"
+                     role="status" hidden></div>
+
+
+            </div>
+
+
+        </main>
+
+
+    </div>
+
+
+</div>
+
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+<script src="../../assets/js/oficialia/administracion-oficialia.js"></script>
+
+
+<script>
+    AdministracionOficialia.iniciar("editar-usuario");
+</script>
+
+
+</body>
+</html>

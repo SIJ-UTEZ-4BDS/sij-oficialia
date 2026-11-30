@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+    <title>SIJ Morelos | Auditoría de cambios</title>
+
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../assets/css/oficialia-ui.css">
+    <link rel="stylesheet" href="../../assets/css/registro-final.css">
+    <link rel="stylesheet" href="../../assets/css/administracion-oficialia.css">
+</head>
+
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page ofi-admin-page">
+
+
+<div class="ofi-shell">
+
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+
+    <div class="ofi-main">
+
+
+        <div id="ofi-topbar-contenedor"></div>
+
+
+        <main class="ofi-content">
+
+
+            <div class="ofi-container">
+
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+
+                <h1 class="ofi-title">
+                    Auditoría de cambios
+                </h1>
+
+
+                <p class="ofi-description">
+                    Consulta de movimientos administrativos de Oficialía
+                </p>
+
+
+                <section class="adm-card" id="contenido-admin" hidden>
+
+
+                    <h2>Movimientos recientes</h2>
+
+
+                    <div class="adm-table-container">
+
+
+                        <table class="adm-table">
+
+
+                            <thead>
+                            <tr>
+                                <th>Fecha y hora</th>
+                                <th>Usuario</th>
+                                <th>Campo</th>
+                                <th>Cambio</th>
+                            </tr>
+                            </thead>
+
+
+                            <tbody id="tabla-admin"></tbody>
+
+
+                        </table>
+
+
+                    </div>
+
+
+                    <div class="adm-actions">
+
+
+                        <button class="adm-btn adm-btn-primary"
+                                id="btn-detalle"
+                                type="button"
+                                disabled
+                                onclick="AdministracionOficialia.mostrarDetalle()">
+                            Ver detalle de cambio
+                        </button>
+
+
+                        <a class="adm-btn" href="administracion.html">
+                            Volver a administración
+                        </a>
+
+
+                    </div>
+
+
+                </section>
+
+
+                <div id="mensaje-admin" class="adm-message"
+                     role="status" hidden></div>
+
+
+            </div>
+
+
+        </main>
+
+
+    </div>
+
+
+</div>
+
+
+<dialog class="adm-dialog" id="dialogo-auditoria">
+
+
+    <h2>Detalle del movimiento</h2>
+
+
+    <pre id="detalle-auditoria"></pre>
+
+
+    <button class="adm-btn adm-btn-primary"
+            type="button"
+            onclick="AdministracionOficialia.cerrarDetalle()">
+        Cerrar
+    </button>
+
+
+</dialog>
+
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+<script src="../../assets/js/oficialia/administracion-oficialia.js"></script>
+
+
+<script>
+    AdministracionOficialia.iniciar("auditoria");
+</script>
+
+
+</body>
+</html>

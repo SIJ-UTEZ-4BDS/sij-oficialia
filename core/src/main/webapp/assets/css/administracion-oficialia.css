@@ -1,0 +1,301 @@
+.ofi-admin-page {
+    --adm-verde: #4A5D45;
+    --adm-texto: #64746C;
+    --adm-borde: #DDE4DF;
+    --adm-gris: #5D5E5F;
+}
+
+
+.adm-card {
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 32px;
+    margin-top: 24px;
+}
+
+
+.adm-card h2 {
+    font-size: 21px;
+    font-weight: 500;
+    color: var(--adm-gris);
+    margin: 0 0 22px;
+}
+
+
+.adm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+
+.adm-header h2 {
+    margin: 0;
+}
+
+
+.adm-menu,
+.adm-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 220px));
+    gap: 14px;
+    margin-top: 20px;
+}
+
+
+.adm-btn {
+    min-height: 44px;
+    padding: 10px 18px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid #929A94;
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: var(--adm-verde);
+    font: inherit;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+
+.adm-btn-primary {
+    background: var(--adm-verde);
+    border-color: var(--adm-verde);
+    color: #FFFFFF;
+}
+
+
+.adm-btn-primary:hover {
+    background: #394D35;
+}
+
+
+.adm-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+
+.adm-header .adm-btn {
+    min-width: 190px;
+}
+
+
+.adm-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 24px;
+}
+
+
+.adm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+
+.adm-field label {
+    color: #343F38;
+    font-size: 14px;
+}
+
+
+.adm-field input,
+.adm-field select,
+.adm-field textarea {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--adm-borde);
+    border-radius: 4px;
+    padding: 12px 14px;
+    background: #FFFFFF;
+    color: var(--adm-texto);
+    font: inherit;
+    font-size: 13px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+
+.adm-field input:focus,
+.adm-field select:focus,
+.adm-field textarea:focus {
+    border-color: var(--adm-verde);
+}
+
+
+.adm-field input:focus::placeholder,
+.adm-field textarea:focus::placeholder {
+    color: transparent;
+}
+
+
+.adm-field textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+
+.adm-field input[readonly] {
+    cursor: default;
+}
+
+
+.adm-info {
+    background: #F7F7F3;
+    border-radius: 5px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+
+.adm-info strong {
+    display: block;
+    color: var(--adm-verde);
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+
+.adm-info p {
+    color: var(--adm-texto);
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+.adm-info-success {
+    background: #E8F3ED;
+}
+
+
+.adm-info-danger {
+    background: #FBEAE6;
+}
+
+
+.adm-info-danger strong {
+    color: #B43C31;
+}
+
+
+.adm-table-container {
+    overflow-x: auto;
+    margin: 16px 0;
+}
+
+
+.adm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+
+.adm-table th,
+.adm-table td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--adm-borde);
+}
+
+
+.adm-table th {
+    background: #EAF0E9;
+    color: #46554A;
+    font-weight: 500;
+}
+
+
+.adm-table td {
+    color: var(--adm-texto);
+}
+
+
+.adm-table tbody tr[data-selectable] {
+    cursor: pointer;
+}
+
+
+.adm-table tbody tr[data-selectable]:hover {
+    background: #F4F7F5;
+}
+
+
+.adm-table tbody tr.adm-selected {
+    background: #E8F3ED;
+}
+
+
+.adm-message {
+    background: #F4F7F5;
+    border: 1px solid var(--adm-borde);
+    border-radius: 5px;
+    padding: 15px;
+    color: var(--adm-verde);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 20px;
+}
+
+
+.adm-message.error {
+    background: #FBEAE6;
+    color: #B43C31;
+}
+
+
+.adm-message[hidden] {
+    display: none;
+}
+
+
+.adm-dialog {
+    width: min(580px, 90vw);
+    border: 1px solid var(--adm-borde);
+    border-radius: 12px;
+    padding: 28px;
+    color: var(--adm-gris);
+}
+
+
+.adm-dialog::backdrop {
+    background: rgba(0, 0, 0, .42);
+}
+
+
+.adm-dialog pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+@media (max-width: 850px) {
+    .adm-grid,
+    .adm-actions,
+    .adm-menu {
+        grid-template-columns: 1fr;
+    }
+
+
+    .adm-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+
+    .adm-card {
+        padding: 22px;
+    }
+}

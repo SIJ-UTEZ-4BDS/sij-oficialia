@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+    <title>SIJ Morelos | Registrar usuario</title>
+
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../assets/css/oficialia-ui.css">
+    <link rel="stylesheet" href="../../assets/css/registro-final.css">
+    <link rel="stylesheet" href="../../assets/css/administracion-oficialia.css">
+</head>
+
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page ofi-admin-page">
+
+
+<div class="ofi-shell">
+
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+
+    <div class="ofi-main">
+
+
+        <div id="ofi-topbar-contenedor"></div>
+
+
+        <main class="ofi-content">
+
+
+            <div class="ofi-container">
+
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+
+                <h1 class="ofi-title">Registrar usuario</h1>
+
+
+                <p class="ofi-description">
+                    Crear un nuevo servidor público de Oficialía
+                </p>
+
+
+                <section class="adm-card" id="contenido-admin" hidden>
+
+
+                    <form id="form-admin">
+
+
+                        <div class="adm-grid">
+
+
+                            <div class="adm-field">
+                                <label for="nombre">Nombre completo</label>
+                                <input id="nombre" name="nombre"
+                                       placeholder="Nombre(s) y apellidos"
+                                       maxlength="150" required>
+                            </div>
+
+
+                            <div class="adm-field">
+                                <label for="correo">Correo institucional</label>
+                                <input id="correo" name="correo"
+                                       type="email"
+                                       placeholder="usuario@juzgado.gob.mx"
+                                       maxlength="150" required>
+                            </div>
+
+
+                            <div class="adm-field">
+
+
+                                <label for="rol">Rol operativo</label>
+
+
+                                <select id="rol" name="rol" required>
+                                    <option value="">Seleccionar rol</option>
+                                    <option value="OPERADOR_OFICIALIA">
+                                        Operador
+                                    </option>
+                                </select>
+
+
+                            </div>
+
+
+                            <div class="adm-field">
+                                <label for="juzgado">Juzgado</label>
+                                <input id="juzgado" readonly>
+                            </div>
+
+
+                        </div>
+
+
+                        <div class="adm-info adm-info-success">
+
+
+                            <strong>Clave única automática</strong>
+
+
+                            <p>
+                                El servidor deberá generar una clave de usuario
+                                única y registrar el alta institucional.
+                            </p>
+
+
+                        </div>
+
+
+                        <div class="adm-actions">
+
+
+                            <button class="adm-btn adm-btn-primary"
+                                    type="submit">
+                                Guardar usuario
+                            </button>
+
+
+                            <a class="adm-btn" href="usuarios.html">
+                                Cancelar
+                            </a>
+
+
+                        </div>
+
+
+                    </form>
+
+
+                </section>
+
+
+                <div id="mensaje-admin" class="adm-message"
+                     role="status" hidden></div>
+
+
+            </div>
+
+
+        </main>
+
+
+    </div>
+
+
+</div>
+
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+<script src="../../assets/js/oficialia/administracion-oficialia.js"></script>
+
+
+<script>
+    AdministracionOficialia.iniciar("registrar-usuario");
+</script>
+
+
+</body>
+</html>
