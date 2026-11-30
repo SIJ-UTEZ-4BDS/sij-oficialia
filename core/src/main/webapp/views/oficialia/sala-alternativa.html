@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+
+    <title>SIJ Morelos | Asignar Sala de otro distrito</title>
+
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+
+    <link rel="stylesheet"
+          href="../../assets/css/oficialia-ui.css">
+
+
+    <link rel="stylesheet"
+          href="../../assets/css/registro-final.css">
+
+
+    <link rel="stylesheet"
+          href="../../assets/css/expedientes-segunda-instancia.css">
+
+
+</head>
+
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page ofi-exp-page">
+
+
+<div class="ofi-shell">
+
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+
+    <div class="ofi-main">
+
+
+        <div id="ofi-topbar-contenedor"></div>
+
+
+        <main class="ofi-content">
+
+
+            <div class="ofi-container">
+
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+
+                <h1 class="ofi-title">
+                    Asignar Sala de otro distrito
+                </h1>
+
+
+                <p class="ofi-description">
+                    Segunda instancia · Toca en distrito alternativo
+                </p>
+
+
+                <section class="exp-card">
+
+
+                    <div class="exp-info exp-danger">
+
+
+                        <strong>
+                            Sala alternativa al distrito de origen
+                        </strong>
+
+
+                        <p>
+                            Selecciona una Sala en el distrito
+                            más cercano cuando no exista
+                            disponibilidad local.
+                        </p>
+
+
+                    </div>
+
+
+                    <div class="exp-grid">
+
+
+                        <div class="exp-field">
+
+
+                            <label for="distrito-alternativo">
+                                Distrito alternativo
+                            </label>
+
+
+                            <select id="distrito-alternativo"
+                                    disabled>
+
+
+                                <option value="">
+                                    Distrito más cercano
+                                </option>
+
+
+                            </select>
+
+
+                        </div>
+
+
+                        <div class="exp-field">
+
+
+                            <label for="sala">
+                                Sala disponible
+                            </label>
+
+
+                            <select id="sala" disabled>
+
+
+                                <option value="">
+                                    Elegir Sala
+                                </option>
+
+
+                            </select>
+
+
+                        </div>
+
+
+                        <div class="exp-field">
+
+
+                            <label for="magistrado">
+                                Magistrado
+                            </label>
+
+
+                            <select id="magistrado" disabled>
+
+
+                                <option value="">
+                                    Seleccionar magistrado
+                                </option>
+
+
+                            </select>
+
+
+                        </div>
+
+
+                        <div class="exp-field">
+
+
+                            <label for="motivo">
+                                Motivo de alternativa
+                            </label>
+
+
+                            <input id="motivo" readonly>
+
+
+                        </div>
+
+
+                    </div>
+
+
+                    <div id="mensaje-expediente"
+                         class="exp-message"
+                         role="status"
+                         hidden>
+                    </div>
+
+
+                    <div class="exp-actions">
+
+
+                        <button class="exp-btn exp-btn-primary"
+                                type="button"
+                                disabled>
+
+
+                            Generar Toca
+
+
+                        </button>
+
+
+                        <button class="exp-btn"
+                                type="button"
+                                onclick="ExpedientesOficialia.ir('asignar-sala.html')">
+
+
+                            Regresar
+
+
+                        </button>
+
+
+                    </div>
+
+
+                </section>
+
+
+            </div>
+
+
+        </main>
+
+
+    </div>
+
+
+</div>
+
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+
+
+<script src="../../assets/js/oficialia/expedientes-segunda-instancia.js"></script>
+
+
+<script>
+    ExpedientesOficialia.iniciar(
+        'alternativa',
+        'Segunda instancia'
+    );
+</script>
+
+
+</body>
+</html>

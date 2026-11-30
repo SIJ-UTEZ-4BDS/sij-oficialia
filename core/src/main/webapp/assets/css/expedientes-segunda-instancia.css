@@ -1,0 +1,270 @@
+.ofi-exp-page {
+    --exp-verde: #4A5D45;
+    --exp-gris: #5D5E5F;
+    --exp-texto: #64746C;
+    --exp-borde: #DDE4DF;
+    --exp-suave: #F7F7F3;
+}
+
+
+.ofi-exp-page #ofi-sidebar-contenedor,
+.ofi-exp-page #ofi-topbar-contenedor {
+    display: contents;
+}
+
+
+.exp-card {
+    width: 100%;
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 32px;
+    margin-top: 24px;
+    box-sizing: border-box;
+}
+
+
+.exp-card h2 {
+    color: var(--exp-gris);
+    font-size: 22px;
+    font-weight: 500;
+    margin: 0 0 24px;
+}
+
+
+.exp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 24px;
+    margin-bottom: 20px;
+}
+
+
+.exp-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+
+.exp-field label {
+    font-size: 14px;
+    color: #343F38;
+}
+
+
+.exp-field input,
+.exp-field select,
+.exp-field textarea {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--exp-borde);
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: var(--exp-texto);
+    font: inherit;
+    font-size: 13px;
+    padding: 12px 14px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+
+.exp-field input:focus,
+.exp-field select:focus,
+.exp-field textarea:focus {
+    border-color: var(--exp-verde);
+}
+
+
+.exp-field input:focus::placeholder {
+    color: transparent;
+}
+
+
+.exp-field input[readonly] {
+    cursor: default;
+}
+
+
+.exp-info {
+    background: var(--exp-suave);
+    padding: 20px;
+    border-radius: 5px;
+    margin: 20px 0;
+}
+
+
+.exp-info strong {
+    color: #465044;
+    display: block;
+    margin-bottom: 10px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+
+.exp-info p {
+    font-size: 13px;
+    color: var(--exp-texto);
+    line-height: 1.6;
+    margin: 0;
+}
+
+
+.exp-danger {
+    background: #FBEAE6;
+}
+
+
+.exp-danger strong {
+    color: #B43C31;
+}
+
+
+.exp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 22px;
+}
+
+
+.exp-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    min-width: 190px;
+    padding: 10px 20px;
+    border: 1px solid #929A94;
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: var(--exp-verde);
+    font: inherit;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+
+.exp-btn-primary {
+    background: var(--exp-verde);
+    border-color: var(--exp-verde);
+    color: #FFFFFF;
+}
+
+
+.exp-btn-primary:hover {
+    background: #394D35;
+}
+
+
+.exp-btn:disabled {
+    cursor: not-allowed;
+    opacity: .5;
+}
+
+
+.exp-table-wrap {
+    overflow-x: auto;
+    margin: 16px 0;
+}
+
+
+.exp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+
+.exp-table th {
+    background: #EAF0E9;
+    color: #46554A;
+    text-align: left;
+    font-weight: 500;
+}
+
+
+.exp-table th,
+.exp-table td {
+    padding: 14px;
+    border-bottom: 1px solid var(--exp-borde);
+}
+
+
+.exp-table td {
+    color: var(--exp-texto);
+}
+
+
+.exp-table tbody tr:hover {
+    background: #F8FAF8;
+}
+
+
+.exp-message {
+    padding: 15px 18px;
+    border: 1px solid #DDE4DF;
+    background: #F4F7F5;
+    color: var(--exp-verde);
+    border-radius: 5px;
+    font-size: 13px;
+    margin: 16px 0;
+    line-height: 1.6;
+}
+
+
+.exp-message.error {
+    background: #FBEAE6;
+    color: #B43C31;
+    border-color: #EDC9C1;
+}
+
+
+.exp-message[hidden] {
+    display: none;
+}
+
+
+.exp-link {
+    color: var(--exp-verde);
+    font-size: 13px;
+    text-decoration: underline;
+}
+
+
+.exp-file {
+    padding: 16px;
+    border: 1px dashed var(--exp-borde);
+    border-radius: 5px;
+    margin: 15px 0;
+}
+
+
+.exp-file[hidden] {
+    display: none;
+}
+
+
+@media (max-width: 850px) {
+    .exp-grid {
+        grid-template-columns: 1fr;
+    }
+
+
+    .exp-card {
+        padding: 22px;
+    }
+
+
+    .exp-actions {
+        flex-direction: column;
+    }
+
+
+    .exp-btn {
+        width: 100%;
+    }
+}

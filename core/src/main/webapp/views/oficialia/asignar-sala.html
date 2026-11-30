@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+
+    <title>SIJ Morelos | Asignar Sala y generar Toca</title>
+
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+
+    <link rel="stylesheet"
+          href="../../assets/css/oficialia-ui.css">
+
+
+    <link rel="stylesheet"
+          href="../../assets/css/registro-final.css">
+
+
+    <link rel="stylesheet"
+          href="../../assets/css/expedientes-segunda-instancia.css">
+
+
+</head>
+
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page ofi-exp-page">
+
+
+<div class="ofi-shell">
+
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+
+    <div class="ofi-main">
+
+
+        <div id="ofi-topbar-contenedor"></div>
+
+
+        <main class="ofi-content">
+
+
+            <div class="ofi-container">
+
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+
+                <h1 class="ofi-title">
+                    Asignar Sala y generar Toca
+                </h1>
+
+
+                <p class="ofi-description">
+                    Segunda instancia · Alta inicial
+                    de Toca por Oficialía
+                </p>
+
+
+                <section class="exp-card">
+
+
+                    <h2>
+                        Sala y Magistrado para la Toca
+                    </h2>
+
+
+                    <div class="exp-grid">
+
+
+                        <div class="exp-field">
+
+
+                            <label for="distrito">
+                                Distrito
+                            </label>
+
+
+                            <input id="distrito" readonly>
+
+
+                        </div>
+
+
+                        <div class="exp-field">
+
+
+                            <label for="sala">
+                                Sala disponible
+                            </label>
+
+
+                            <select id="sala" disabled>
+
+
+                                <option value="">
+                                    Seleccionar Sala
+                                </option>
+
+
+                            </select>
+
+
+                        </div>
+
+
+                        <div class="exp-field">
+
+
+                            <label for="magistrado">
+                                Magistrado
+                            </label>
+
+
+                            <select id="magistrado" disabled>
+
+
+                                <option value="">
+                                    Seleccionar magistrado
+                                </option>
+
+
+                            </select>
+
+
+                        </div>
+
+
+                        <div class="exp-field">
+
+
+                            <label for="expediente">
+                                Expediente
+                            </label>
+
+
+                            <input id="expediente" readonly>
+
+
+                        </div>
+
+
+                    </div>
+
+
+                    <div class="exp-info">
+
+
+                        <strong>Confirmación del turno</strong>
+
+
+                        <p>
+                            Al confirmar, se creará una Toca
+                            vinculada al expediente y se
+                            notificará al módulo de Tocas
+                            para programarla.
+                        </p>
+
+
+                    </div>
+
+
+                    <div id="mensaje-expediente"
+                         class="exp-message"
+                         role="status"
+                         hidden>
+                    </div>
+
+
+                    <div class="exp-actions">
+
+
+                        <button class="exp-btn exp-btn-primary"
+                                id="btn-generar-toca"
+                                type="button"
+                                disabled>
+
+
+                            Generar Toca
+
+
+                        </button>
+
+
+                        <button class="exp-btn"
+                                type="button"
+                                data-requiere-expediente
+                                disabled
+                                onclick="ExpedientesOficialia.ir('sala-alternativa.html')">
+
+
+                            Otro distrito
+
+
+                        </button>
+
+
+                    </div>
+
+
+                </section>
+
+
+            </div>
+
+
+        </main>
+
+
+    </div>
+
+
+</div>
+
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+
+
+<script src="../../assets/js/oficialia/expedientes-segunda-instancia.js"></script>
+
+
+<script>
+    ExpedientesOficialia.iniciar(
+        'sala',
+        'Segunda instancia'
+    );
+</script>
+
+
+</body>
+</html>

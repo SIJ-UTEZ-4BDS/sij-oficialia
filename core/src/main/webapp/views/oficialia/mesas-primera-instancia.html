@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+
+    <title>SIJ Morelos | Mesas de primera instancia</title>
+
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+
+    <link rel="stylesheet"
+          href="../../assets/css/oficialia-ui.css">
+
+
+    <link rel="stylesheet"
+          href="../../assets/css/registro-final.css">
+
+
+    <link rel="stylesheet"
+          href="../../assets/css/expedientes-segunda-instancia.css">
+
+
+</head>
+
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page ofi-exp-page">
+
+
+<div class="ofi-shell">
+
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+
+    <div class="ofi-main">
+
+
+        <div id="ofi-topbar-contenedor"></div>
+
+
+        <main class="ofi-content">
+
+
+            <div class="ofi-container">
+
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+
+                <h1 class="ofi-title">
+                    Mesas de primera instancia
+                </h1>
+
+
+                <p class="ofi-description">
+                    Asignación automática de Mesa de primera
+                    instancia según materia
+                </p>
+
+
+                <section class="exp-card">
+
+
+                    <h2>Turno inicial</h2>
+
+
+                    <div class="exp-grid">
+
+
+                        <div class="exp-field">
+
+
+                            <label for="materia">
+                                Materia única
+                            </label>
+
+
+                            <input id="materia" readonly>
+
+
+                        </div>
+
+
+                        <div class="exp-field">
+
+
+                            <label for="juzgado">
+                                Distrito / Juzgado
+                            </label>
+
+
+                            <input id="juzgado" readonly>
+
+
+                        </div>
+
+
+                    </div>
+
+
+                    <div class="exp-table-wrap">
+
+
+                        <table class="exp-table">
+
+
+                            <thead>
+
+
+                            <tr>
+                                <th>Mesa</th>
+                                <th>Materia</th>
+                                <th>Estado</th>
+                                <th>Asignación</th>
+                            </tr>
+
+
+                            </thead>
+
+
+                            <tbody id="tabla-mesas">
+
+
+                            <tr>
+                                <td colspan="4">
+                                    Consultando Mesas...
+                                </td>
+                            </tr>
+
+
+                            </tbody>
+
+
+                        </table>
+
+
+                    </div>
+
+
+                    <div class="exp-info">
+
+
+                        <strong>Resultado automático</strong>
+
+
+                        <p>
+                            Oficialía asigna una Mesa compatible
+                            con la materia. Audiencias programa
+                            fecha y horario posteriormente.
+                        </p>
+
+
+                    </div>
+
+
+                    <div id="mensaje-expediente"
+                         class="exp-message"
+                         role="status"
+                         hidden>
+                    </div>
+
+
+                    <div class="exp-actions">
+
+
+                        <button id="btn-asignar"
+                                class="exp-btn exp-btn-primary"
+                                type="button"
+                                disabled>
+
+
+                            Confirmar asignación
+
+
+                        </button>
+
+
+                        <button class="exp-btn"
+                                type="button"
+                                onclick="ExpedientesOficialia.ir('detalle-expediente.html')">
+
+
+                            Ver expediente
+
+
+                        </button>
+
+
+                    </div>
+
+
+                </section>
+
+
+            </div>
+
+
+        </main>
+
+
+    </div>
+
+
+</div>
+
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+
+
+<script src="../../assets/js/oficialia/expedientes-segunda-instancia.js"></script>
+
+
+<script>
+    ExpedientesOficialia.iniciar(
+        'mesas',
+        'Mesas'
+    );
+</script>
+
+
+</body>
+</html>

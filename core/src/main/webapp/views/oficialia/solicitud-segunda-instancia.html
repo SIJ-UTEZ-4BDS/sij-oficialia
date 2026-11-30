@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+
+    <title>SIJ Morelos | Registrar apelación</title>
+
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+
+    <link rel="stylesheet"
+          href="../../assets/css/oficialia-ui.css">
+
+
+    <link rel="stylesheet"
+          href="../../assets/css/registro-final.css">
+
+
+    <link rel="stylesheet"
+          href="../../assets/css/expedientes-segunda-instancia.css">
+
+
+</head>
+
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page ofi-exp-page">
+
+
+<div class="ofi-shell">
+
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+
+    <div class="ofi-main">
+
+
+        <div id="ofi-topbar-contenedor"></div>
+
+
+        <main class="ofi-content">
+
+
+            <div class="ofi-container">
+
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+
+                <h1 class="ofi-title">
+                    Registrar apelación y turno a Tocas
+                </h1>
+
+
+                <p class="ofi-description">
+                    Segunda instancia · Oficialía inicia
+                    el registro de la Toca
+                </p>
+
+
+                <section class="exp-card">
+
+
+                    <h2>
+                        Inicio del trámite de segunda instancia
+                    </h2>
+
+
+                    <div class="exp-grid">
+
+
+                        <div class="exp-field">
+
+
+                            <label for="expediente">
+                                Expediente de origen
+                            </label>
+
+
+                            <input id="expediente" readonly>
+
+
+                        </div>
+
+
+                        <div class="exp-field">
+
+
+                            <label for="distrito">
+                                Distrito de origen
+                            </label>
+
+
+                            <input id="distrito" readonly>
+
+
+                        </div>
+
+
+                        <div class="exp-field">
+
+
+                            <label for="estado">
+                                Estado de la apelación
+                            </label>
+
+
+                            <input id="estado" readonly>
+
+
+                        </div>
+
+
+                        <div class="exp-field">
+
+
+                            <label for="materia">
+                                Materia
+                            </label>
+
+
+                            <input id="materia" readonly>
+
+
+                        </div>
+
+
+                    </div>
+
+
+                    <div class="exp-info">
+
+
+                        <strong>Registro inicial de Toca</strong>
+
+
+                        <p>
+                            Oficialía registra la apelación y
+                            selecciona Sala. Tocas programará
+                            fecha y horario. Se registrará auditoría.
+                        </p>
+
+
+                    </div>
+
+
+                    <div id="mensaje-expediente"
+                         class="exp-message"
+                         role="status"
+                         hidden>
+                    </div>
+
+
+                    <div class="exp-actions">
+
+
+                        <button class="exp-btn exp-btn-primary"
+                                type="button"
+                                data-requiere-expediente
+                                disabled
+                                onclick="ExpedientesOficialia.ir('asignar-sala.html')">
+
+
+                            Consultar salas
+
+
+                        </button>
+
+
+                        <button class="exp-btn"
+                                type="button"
+                                onclick="ExpedientesOficialia.ir('detalle-expediente.html')">
+
+
+                            Volver al expediente
+
+
+                        </button>
+
+
+                    </div>
+
+
+                </section>
+
+
+            </div>
+
+
+        </main>
+
+
+    </div>
+
+
+</div>
+
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+
+
+<script src="../../assets/js/oficialia/expedientes-segunda-instancia.js"></script>
+
+
+<script>
+    ExpedientesOficialia.iniciar(
+        'solicitud',
+        'Segunda instancia'
+    );
+</script>
+
+
+</body>
+</html>
