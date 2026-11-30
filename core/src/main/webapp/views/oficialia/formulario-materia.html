@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+    <title>SIJ Morelos | Registrar o editar materia</title>
+
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../assets/css/oficialia-ui.css">
+    <link rel="stylesheet" href="../../assets/css/registro-final.css">
+    <link rel="stylesheet" href="../../assets/css/administracion-oficialia.css">
+</head>
+
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page ofi-admin-page">
+
+
+<div class="ofi-shell">
+
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+
+    <div class="ofi-main">
+
+
+        <div id="ofi-topbar-contenedor"></div>
+
+
+        <main class="ofi-content">
+
+
+            <div class="ofi-container">
+
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+
+                <h1 class="ofi-title">
+                    Registrar o editar materia
+                </h1>
+
+
+                <p class="ofi-description">
+                    Mantenimiento del catálogo único de materias
+                </p>
+
+
+                <section class="adm-card" id="contenido-admin" hidden>
+
+
+                    <form id="form-admin">
+
+
+                        <div class="adm-grid">
+
+
+                            <div class="adm-field">
+                                <label for="codigo">Código</label>
+                                <input id="codigo" name="codigo"
+                                       placeholder="Código de materia"
+                                       maxlength="20" required>
+                            </div>
+
+
+                            <div class="adm-field">
+                                <label for="nombre">Nombre de materia</label>
+                                <input id="nombre" name="nombre"
+                                       placeholder="Nombre de la materia"
+                                       maxlength="100" required>
+                            </div>
+
+
+                            <div class="adm-field" style="grid-column: 1 / -1">
+                                <label for="descripcion">Descripción</label>
+                                <textarea id="descripcion"
+                                          name="descripcion"
+                                          placeholder="Descripción institucional"
+                                          maxlength="500"
+                                          required></textarea>
+                            </div>
+
+
+                            <div class="adm-field">
+
+
+                                <label for="estado">Estado</label>
+
+
+                                <select id="estado" name="estado">
+                                    <option value="ACTIVO">Activo</option>
+                                    <option value="INACTIVO">Inactivo</option>
+                                </select>
+
+
+                            </div>
+
+
+                            <div class="adm-field">
+                                <label for="control">Control</label>
+                                <input id="control"
+                                       placeholder="Catálogo institucional"
+                                       readonly>
+                            </div>
+
+
+                        </div>
+
+
+                        <div class="adm-info">
+
+
+                            <strong>Materia única</strong>
+
+
+                            <p>
+                                El catálogo deberá mantener materias únicas
+                                para todos los módulos del sistema judicial.
+                            </p>
+
+
+                        </div>
+
+
+                        <div class="adm-actions">
+
+
+                            <button class="adm-btn adm-btn-primary"
+                                    type="submit">
+                                Guardar materia
+                            </button>
+
+
+                            <a class="adm-btn" href="materias.html">
+                                Cancelar
+                            </a>
+
+
+                        </div>
+
+
+                    </form>
+
+
+                </section>
+
+
+                <div id="mensaje-admin" class="adm-message"
+                     role="status" hidden></div>
+
+
+            </div>
+
+
+        </main>
+
+
+    </div>
+
+
+</div>
+
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+<script src="../../assets/js/oficialia/administracion-oficialia.js"></script>
+
+
+<script>
+    AdministracionOficialia.iniciar("formulario-materia");
+</script>
+
+
+</body>
+</html>
