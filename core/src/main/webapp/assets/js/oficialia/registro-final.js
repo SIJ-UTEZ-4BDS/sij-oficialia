@@ -232,11 +232,30 @@ const RegistroFinal = {
 
         return datos.expedientes.filter(item =>
 
-            item.activo !== false &&
+            item.activo !== false && item.activo !== 0 && item.activo !== "0" &&
+            Number(item.idExpediente) > 0 &&
             item.estatus !== 'IMPROCEDENTE'
 
         );
 
+    },
+
+    enlace(pagina, expediente) {
+        if (!expediente || !expediente.folio) {
+            throw new Error('El expediente no tiene folio confirmado.');
+        }
+        return pagina + '?folio=' + encodeURIComponent(expediente.folio);
+    },
+
+    async recuperarConfirmado() {
+        const folio = new URLSearchParams(location.search).get('folio');
+        const resultado = this.leer('oficialia_resultado_registro');
+        const buscado = folio || resultado?.folio;
+        if (!buscado) throw new Error('Selecciona un expediente desde la bandeja.');
+        const lista = await this.consultarExpedientes();
+        const expediente = lista.find(item => String(item.folio) === String(buscado));
+        if (!expediente) throw new Error('No se encontró el expediente activo en tu juzgado.');
+        return expediente;
     },
 
     activarExpedientes() {
@@ -277,10 +296,33 @@ const RegistroFinal = {
 
     llenar(id, valor) {
 
-        const elemento =
-            document.getElementById(id);
+        const elemento = document.getElementById(id);
 
-        if (elemento) {
+        if (!elemento) return;
+
+        if (id === 'fecha' && valor) {
+
+            const fecha = String(valor).trim();
+
+            const partes = fecha.match(
+                /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/
+            );
+
+            if (partes) {
+
+                elemento.value =
+                    `${partes[3]}/${partes[2]}/${partes[1]}` +
+                    (partes[4]
+                        ? ` - ${partes[4]}:${partes[5]}`
+                        : '');
+
+            } else {
+
+                elemento.value = fecha;
+
+            }
+
+        } else {
 
             elemento.value = valor || '';
 

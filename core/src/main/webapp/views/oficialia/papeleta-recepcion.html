@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SIJ Morelos | Papeleta de recepción</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="../../assets/css/oficialia-ui.css">
+    <link rel="stylesheet" href="../../assets/css/registro-final.css">
+
+    <style>
+        .papeleta-card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 32px;
+        }
+
+        .papeleta-institucion {
+            font-size: 18px;
+            font-weight: 600;
+            color: #5D5E5F;
+            margin-bottom: 12px;
+        }
+
+        .papeleta-subtitulo {
+            font-size: 14px;
+            color: #64746C;
+            margin-bottom: 24px;
+        }
+
+        .papeleta-campos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 24px;
+        }
+
+        .papeleta-campo label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .papeleta-campo input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            border: 1px solid #DDE4DF;
+            border-radius: 4px;
+            background: #FFFFFF;
+            color: #64746C;
+            font: inherit;
+        }
+
+        .papeleta-nota {
+            margin: 24px 0;
+            color: #64746C;
+            font-size: 13px;
+        }
+
+        .papeleta-firmas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 650px;
+            margin: 48px 0 25px;
+        }
+
+        .papeleta-firma {
+            border-top: 1px solid #858585;
+            padding-top: 10px;
+            font-size: 13px;
+            color: #64746C;
+        }
+
+        .papeleta-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 700px) {
+            .papeleta-campos {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @page {
+            size: letter portrait;
+            margin: 15mm;
+        }
+
+        @media print {
+            .ofi-shell, .ofi-main, .ofi-content, .ofi-container { display: block !important; margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: none !important; }
+            #ofi-sidebar-contenedor, #ofi-topbar-contenedor, .ofi-eyebrow, .ofi-title, .ofi-subtitle { display: none !important; }
+            #acuse .papeleta-campos { grid-template-columns: 1fr 1fr; gap: 8px; }
+            #acuse .papeleta-campo input { padding: 6px; font-size: 11px; }
+            #acuse .papeleta-firmas { margin: 24px 0 12px; }
+            body {
+                background: white !important;
+            }
+
+            body * {
+                visibility: hidden;
+            }
+
+            #acuse,
+            #acuse * {
+                visibility: visible;
+            }
+
+            #acuse {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                box-sizing: border-box;
+                border: 1px solid #999;
+                border-radius: 0;
+                padding: 15px;
+                font-size: 11px;
+            }
+
+            #acuse .papeleta-actions,
+            #acuse .papeleta-actions * {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page">
+
+<div class="ofi-shell">
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+    <div class="ofi-main">
+
+        <div id="ofi-topbar-contenedor"></div>
+
+        <main class="ofi-content">
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+                <h1 class="ofi-title">
+                    Papeleta de recepción
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Acuse individual imprimible de media hoja
+                </p>
+
+                <section class="papeleta-card" id="acuse">
+
+                    <h2 class="papeleta-institucion">
+                        PODER JUDICIAL DEL ESTADO DE MORELOS
+                    </h2>
+
+                    <p class="papeleta-subtitulo">
+                        OFICIALÍA DE PARTES / ACUSE DE RECEPCIÓN
+                    </p>
+
+                    <div class="papeleta-campos">
+
+                        <div class="papeleta-campo">
+                            <label for="folio">Folio</label>
+                            <input id="folio" readonly>
+                        </div>
+
+                        <div class="papeleta-campo">
+                            <label for="expediente">Expediente</label>
+                            <input id="expediente" readonly>
+                        </div>
+
+                        <div class="papeleta-campo">
+                            <label for="fecha">Fecha de recepción</label>
+                            <input id="fecha" readonly>
+                        </div>
+
+                        <div class="papeleta-campo">
+                            <label for="materia">Materia</label>
+                            <input id="materia" readonly>
+                        </div>
+
+                    </div>
+
+                    <p class="papeleta-nota">
+                        Comprobante individual de recepción de información
+                        y documentación correspondiente al expediente indicado.
+                    </p>
+
+                    <div class="papeleta-firmas">
+
+                        <div class="papeleta-firma">
+                            Firma o sello de recepción
+                        </div>
+
+                        <div class="papeleta-firma">
+                            Firma de quien recibe
+                        </div>
+
+                    </div>
+
+                    <p id="mensaje" role="status"
+                       class="papeleta-nota"></p>
+
+                    <div class="papeleta-actions">
+
+                        <button type="button"
+                                id="btn-imprimir"
+                                class="ofi-button ofi-button-primary"
+                                disabled>
+                            Imprimir acuse
+                        </button>
+
+                        <button id="btn-previa" type="button" class="ofi-button" disabled>Vista previa</button>
+                        <a id="btn-regresar" href="bandeja-expedientes.html"
+                           class="ofi-button">
+                            Regresar al expediente
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </div>
+        </main>
+
+    </div>
+</div>
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+<script src="../../assets/js/oficialia/registro-final.js"></script>
+
+<script>
+    let expediente = null;
+    const imprimir = document.getElementById('btn-imprimir');
+    const previa = document.getElementById('btn-previa');
+    const mensaje = document.getElementById('mensaje');
+    async function iniciarPantalla() {
+        try {
+            if (!await FlujoOficialia.iniciar()) return;
+            RegistroFinal.activarExpedientes();
+            expediente = await RegistroFinal.recuperarConfirmado();
+            const e = expediente;
+            RegistroFinal.llenar('folio', e.folioRecepcion);
+            RegistroFinal.llenar('expediente', e.numeroExpediente);
+            RegistroFinal.llenar('fecha', e.fechaRecepcion || e.fecha);
+            RegistroFinal.llenar('materia', e.materia);
+            document.getElementById('btn-regresar').href = RegistroFinal.enlace('expediente-generado.html', e);
+            if (!e.folioRecepcion || !e.numeroExpediente) throw new Error('El servidor no confirmó ambos identificadores.');
+            imprimir.disabled = false;
+            previa.disabled = false;
+        } catch (error) { mensaje.textContent = error.message; }
+    }
+    imprimir.onclick = () => { if (expediente && !imprimir.disabled) window.print(); };
+    previa.onclick = () => { if (expediente && !previa.disabled) location.href = RegistroFinal.enlace('vista-previa-acuse.html', expediente); };
+    iniciarPantalla();
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        const campo = document.getElementById('fecha');
+
+        if (!campo) return;
+
+        function formatearFecha() {
+
+            const fecha = campo.value.match(
+                /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/
+            );
+
+            if (fecha) {
+
+                campo.value =
+                    fecha[3] + '/' +
+                    fecha[2] + '/' +
+                    fecha[1] + ' - ' +
+                    fecha[4] + ':' +
+                    fecha[5];
+
+            }
+        }
+
+        const observador = new MutationObserver(formatearFecha);
+
+        observador.observe(campo, {
+            attributes: true,
+            attributeFilter: ['value']
+        });
+
+        formatearFecha();
+
+    });
+</script>
+</body>
+</html>

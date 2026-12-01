@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SIJ Morelos | Coincidencia de caso diferente</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="../../assets/css/oficialia-ui.css">
+    <link rel="stylesheet" href="../../assets/css/registro-final.css">
+
+    <style>
+        .coincidencia-card {
+            padding: 32px;
+            background: #FFFFFF;
+            border-radius: 12px;
+        }
+
+        .coincidencia-alerta {
+            background: #E8F3ED;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 24px;
+        }
+
+        .coincidencia-alerta h2 {
+            margin: 0 0 10px;
+            color: #4A5D45;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .coincidencia-alerta p {
+            margin: 0;
+            color: #64746C;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .coincidencia-campos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 24px;
+        }
+
+        .coincidencia-campo label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .coincidencia-campo input,
+        .coincidencia-campo select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            border: 1px solid #DDE4DF;
+            border-radius: 4px;
+            background: #FFFFFF;
+            color: #64746C;
+            font: inherit;
+        }
+
+        .coincidencia-selector {
+            margin-bottom: 22px;
+        }
+
+        .coincidencia-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 25px;
+        }
+
+        .coincidencia-mensaje {
+            margin-top: 20px;
+            color: #64746C;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 700px) {
+            .coincidencia-campos {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page">
+
+<div class="ofi-shell">
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+    <div class="ofi-main">
+
+        <div id="ofi-topbar-contenedor"></div>
+
+        <main class="ofi-content">
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+                <h1 class="ofi-title">
+                    Ver coincidencia - Caso diferente
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Revisión de coincidencias de identidad y asunto
+                </p>
+
+                <section class="coincidencia-card">
+
+                    <div class="coincidencia-alerta">
+
+                        <h2>
+                            Coincidencia de identidad, no necesariamente de asunto
+                        </h2>
+
+                        <p>
+                            La coincidencia de las partes no implica por sí sola
+                            que se trate de la misma demanda. Verifica los datos
+                            antes de autorizar la continuación del registro.
+                        </p>
+
+                    </div>
+
+                    <div class="coincidencia-campo coincidencia-selector"
+                         id="contenedor-selector"
+                         hidden>
+
+                        <label for="selector">
+                            Seleccionar coincidencia
+                        </label>
+
+                        <select id="selector"></select>
+
+                    </div>
+
+                    <div class="coincidencia-campos">
+
+                        <div class="coincidencia-campo">
+
+                            <label for="expediente">
+                                Expediente anterior
+                            </label>
+
+                            <input id="expediente" readonly>
+
+                        </div>
+
+                        <div class="coincidencia-campo">
+
+                            <label for="materia-anterior">
+                                Materia anterior
+                            </label>
+
+                            <input id="materia-anterior" readonly>
+
+                        </div>
+
+                        <div class="coincidencia-campo">
+
+                            <label for="materia-actual">
+                                Materia actual
+                            </label>
+
+                            <input id="materia-actual" readonly>
+
+                        </div>
+
+                        <div class="coincidencia-campo">
+
+                            <label for="resultado">
+                                Resultado
+                            </label>
+
+                            <input id="resultado"
+                                   value="Pendiente de revisión"
+                                   readonly>
+
+                        </div>
+
+                    </div>
+
+                    <p class="coincidencia-mensaje"
+                       id="mensaje"
+                       role="status"></p>
+
+                    <div class="coincidencia-actions">
+
+                        <button type="button"
+                                id="btn-continuar"
+                                class="ofi-button ofi-button-primary"
+                                disabled>
+                            Continuar registro
+                        </button>
+
+                        <a href="revision-coincidencias.html"
+                           class="ofi-button">
+                            Regresar
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </div>
+        </main>
+
+    </div>
+</div>
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+<script src="../../assets/js/oficialia/registro-final.js"></script>
+
+<script>
+    const selector = document.getElementById('selector');
+    const mensaje = document.getElementById('mensaje');
+    const continuar = document.getElementById('btn-continuar');
+
+    let demanda = null;
+    let coincidencias = [];
+    let sesionValida = false;
+
+    function llenar(id, valor) {
+
+        document.getElementById(id).value =
+            valor == null ? '' : String(valor);
+    }
+
+    function mostrarCoincidencia(indice) {
+
+        const coincidencia = coincidencias[indice];
+
+        if (!coincidencia) return;
+
+        llenar(
+            'expediente',
+            coincidencia.numeroExpediente
+            || coincidencia.folio
+        );
+
+        llenar(
+            'materia-anterior',
+            coincidencia.materia
+        );
+
+        llenar(
+            'materia-actual',
+            demanda.materia
+        );
+
+        llenar(
+            'resultado',
+            'Requiere confirmación del asunto'
+        );
+    }
+
+    async function iniciarPantalla() {
+
+        try {
+
+            await FlujoOficialia.iniciar();
+
+            const respuesta = await fetch(
+                '../../api/auth/session',
+                {
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                }
+            );
+
+            const sesion = await respuesta.json();
+
+            if (!respuesta.ok || !sesion.ok
+                || !sesion.idJuzgado) return;
+
+            demanda = RegistroFinal.leer(
+                'oficialia_demanda_borrador'
+            );
+
+            if (!demanda ||
+                String(demanda.idJuzgado) !==
+                String(sesion.idJuzgado)) {
+
+                mensaje.textContent =
+                    'No existe una demanda activa autorizada.';
+
+                return;
+            }
+
+            const decision = RegistroFinal.leer(
+                'oficialia_duplicidad_decision'
+            );
+
+            if (decision === 'BLOQUEADO') {
+
+                mensaje.textContent =
+                    'El trámite se encuentra bloqueado por duplicidad.';
+
+                return;
+            }
+
+            const datos = RegistroFinal.leer(
+                'oficialia_coincidencias_borrador'
+            );
+
+            coincidencias = Array.isArray(datos)
+                ? datos
+                : [];
+
+            if (coincidencias.length === 0) {
+
+                mensaje.textContent =
+                    'No existen coincidencias para revisar.';
+
+                return;
+            }
+
+            coincidencias.forEach(function (item, indice) {
+
+                const opcion = document.createElement('option');
+
+                opcion.value = String(indice);
+
+                opcion.textContent =
+                    item.numeroExpediente
+                    || item.folio
+                    || 'Coincidencia ' + (indice + 1);
+
+                selector.appendChild(opcion);
+
+            });
+
+            if (coincidencias.length > 1) {
+
+                document.getElementById(
+                    'contenedor-selector'
+                ).hidden = false;
+            }
+
+            mostrarCoincidencia(0);
+
+            sesionValida = true;
+            continuar.disabled = false;
+
+        } catch (error) {
+
+            mensaje.textContent =
+                'No se pudo consultar la información de la coincidencia.';
+
+            console.error(error);
+        }
+    }
+
+    selector.addEventListener('change', function () {
+
+        mostrarCoincidencia(Number(selector.value));
+
+    });
+
+    continuar.addEventListener('click', function () {
+
+        if (!sesionValida || !demanda) return;
+
+        const confirmar = window.confirm(
+            '¿Deseas regresar a la revisión para confirmar '
+            + 'que corresponde a un asunto diferente?'
+        );
+
+        if (!confirmar) return;
+
+        location.href = 'revision-coincidencias.html';
+
+    });
+
+    iniciarPantalla();
+</script>
+
+</body>
+</html>

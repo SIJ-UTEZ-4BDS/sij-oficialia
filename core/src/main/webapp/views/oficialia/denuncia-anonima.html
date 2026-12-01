@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SIJ Morelos | Denuncia anónima</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="../../assets/css/oficialia-ui.css">
+    <link rel="stylesheet" href="../../assets/css/registro-final.css">
+
+    <style>
+        .anonima-card {
+            background: #FFFFFF;
+            padding: 32px;
+            border-radius: 12px;
+        }
+
+        .anonima-aviso {
+            background: #F6F5F2;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .anonima-aviso h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #4A5D45;
+            margin: 0 0 10px;
+        }
+
+        .anonima-aviso p {
+            color: #64746C;
+            font-size: 13px;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .anonima-campos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .anonima-campo {
+            margin-bottom: 20px;
+        }
+
+        .anonima-campo label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .anonima-campo input,
+        .anonima-campo textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #DDE4DF;
+            border-radius: 4px;
+            font: inherit;
+            color: #64746C;
+            background: #FFFFFF;
+        }
+
+        .anonima-campo textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .anonima-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 15px;
+        }
+
+        .anonima-mensaje {
+            color: #64746C;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 700px) {
+            .anonima-campos {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page">
+
+<div class="ofi-shell">
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+    <div class="ofi-main">
+
+        <div id="ofi-topbar-contenedor"></div>
+
+        <main class="ofi-content">
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+                <h1 class="ofi-title">
+                    Denuncia anónima
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Modalidad de registro con identificación reservada
+                </p>
+
+                <section class="anonima-card">
+
+                    <div class="anonima-aviso">
+
+                        <h2>Registro anónimo</h2>
+
+                        <p>
+                            No se solicitarán datos personales ni de contacto
+                            del denunciante. Esta modalidad conservará
+                            su carácter anónimo durante la captura.
+                        </p>
+
+                    </div>
+
+                    <form id="form-anonima">
+
+                        <div class="anonima-campos">
+
+                            <div class="anonima-campo">
+
+                                <label for="denunciante">
+                                    Denunciante
+                                </label>
+
+                                <input id="denunciante"
+                                       value="DENUNCIANTE ANÓNIMO"
+                                       readonly>
+
+                            </div>
+
+                            <div class="anonima-campo">
+
+                                <label for="contacto">
+                                    Datos de contacto
+                                </label>
+
+                                <input id="contacto"
+                                       value="RESERVADOS"
+                                       readonly>
+
+                            </div>
+
+                        </div>
+
+                        <div class="anonima-campo">
+
+                            <label for="informacion">
+                                Información del denunciado *
+                            </label>
+
+                            <textarea
+                                    id="informacion"
+                                    maxlength="2000"
+                                    required
+                                    placeholder="Captura la información disponible sobre la parte denunciada"></textarea>
+
+                        </div>
+
+                        <p id="mensaje"
+                           class="anonima-mensaje"
+                           role="status"></p>
+
+                        <div class="anonima-actions">
+
+                            <button type="submit"
+                                    id="btn-continuar"
+                                    class="ofi-button ofi-button-primary"
+                                    disabled>
+                                Continuar
+                            </button>
+
+                            <a href="nueva-demanda.html"
+                               class="ofi-button">
+                                Regresar
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+            </div>
+        </main>
+
+    </div>
+</div>
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+
+<script>
+    const formulario = document.getElementById('form-anonima');
+    const informacion = document.getElementById('informacion');
+    const continuar = document.getElementById('btn-continuar');
+    const mensaje = document.getElementById('mensaje');
+
+    let sesionValida = false;
+
+    function limpiarRegistroAnterior() {
+
+        const claves = [
+            'oficialia_promovente_borrador',
+            'oficialia_demandado_borrador',
+            'oficialia_demanda_borrador',
+            'oficialia_coincidencias_borrador',
+            'oficialia_duplicidad_decision',
+            'oficialia_duplicidad_confirmada',
+            'oficialia_parte1_validada',
+            'oficialia_documentos_seleccionados',
+            'oficialia_revision_confirmada',
+            'oficialia_dictamen_borrador',
+            'oficialia_improcedencia_borrador',
+            'oficialia_resultado_registro'
+        ];
+
+        claves.forEach(clave =>
+            sessionStorage.removeItem(clave)
+        );
+    }
+
+    async function iniciarPantalla() {
+
+        try {
+
+            await FlujoOficialia.iniciar();
+
+            const respuesta = await fetch(
+                '../../api/auth/session',
+                {
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                }
+            );
+
+            const sesion = await respuesta.json();
+
+            if (!respuesta.ok || !sesion.ok
+                || !sesion.idJuzgado) {
+
+                return;
+            }
+
+            const roles = [
+                'ADMIN_OFICIALIA',
+                'OPERADOR_OFICIALIA'
+            ];
+
+            if (!roles.includes(sesion.rol)) {
+
+                mensaje.textContent =
+                    'No tienes permiso para registrar denuncias.';
+
+                return;
+            }
+
+            sesionValida = true;
+            continuar.disabled = false;
+
+        } catch (error) {
+
+            mensaje.textContent =
+                'No se pudo comprobar la sesión institucional.';
+
+            console.error(error);
+        }
+    }
+
+    formulario.addEventListener('submit', function (evento) {
+
+        evento.preventDefault();
+
+        if (!sesionValida) return;
+
+        if (!formulario.reportValidity()) return;
+
+        const descripcion = informacion.value.trim();
+
+        if (!descripcion) {
+
+            mensaje.textContent =
+                'Debes proporcionar información del denunciado.';
+
+            return;
+        }
+
+        limpiarRegistroAnterior();
+
+        sessionStorage.setItem('ofiModalidad', 'ANONIMA');
+
+        sessionStorage.setItem('ofiDenunciaAnonima', 'true');
+
+        sessionStorage.setItem(
+            'oficialia_denuncia_anonima_borrador',
+            JSON.stringify({
+                denunciaAnonima: true,
+                informacionDenunciado: descripcion
+            })
+        );
+
+        sessionStorage.setItem(
+            'oficialia_promovente_borrador',
+            JSON.stringify({
+                nombreCompleto: '',
+                curpRfc: '',
+                tipoPersona: '',
+                rolParte: 'DEMANDANTE',
+                denunciaAnonima: true,
+                contacto: {
+                    telefono: '',
+                    correoElectronico: ''
+                }
+            })
+        );
+
+        location.href = 'demandado.html';
+
+    });
+
+    iniciarPantalla();
+</script>
+
+</body>
+</html>

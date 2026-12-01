@@ -1,8 +1,9 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
-
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
 
@@ -16,7 +17,6 @@
 
     <link href="../../assets/css/registro-final.css"
           rel="stylesheet">
-
 </head>
 
 <body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page">
@@ -47,9 +47,7 @@
 
                 <section class="ofi-card ofi-promovente-card">
 
-                    <h2>
-                        ¿La solicitud es procedente?
-                    </h2>
+                    <h2>¿La solicitud es procedente?</h2>
 
                     <div class="ofi-final-alerta">
 
@@ -79,26 +77,94 @@
                     <div class="ofi-campos">
 
                         <label>
-
                             Materia registrada
-
                             <input type="text"
                                    id="materia"
                                    readonly>
-
                         </label>
 
                         <label>
-
                             Resultado de la validación
-
                             <input type="text"
                                    id="resultado"
                                    readonly>
-
                         </label>
 
                     </div>
+
+                    <form id="form-registro">
+
+                        <h2>Confirmación del domicilio</h2>
+
+                        <p>
+                            Verifica los componentes de la dirección
+                            antes de registrar el expediente.
+                        </p>
+
+                        <div class="ofi-campos">
+
+                            <label>
+                                Calle *
+                                <input type="text"
+                                       id="calle"
+                                       required>
+                            </label>
+
+                            <label>
+                                Número exterior *
+                                <input type="text"
+                                       id="numeroExterior"
+                                       required>
+                            </label>
+
+                            <label>
+                                Número interior
+                                <input type="text"
+                                       id="numeroInterior">
+                            </label>
+
+                            <label>
+                                Colonia *
+                                <input type="text"
+                                       id="colonia"
+                                       required>
+                            </label>
+
+                            <label>
+                                Municipio *
+                                <input type="text"
+                                       id="municipio"
+                                       required>
+                            </label>
+
+                            <label>
+                                Estado *
+                                <input type="text"
+                                       id="estado"
+                                       value="Morelos"
+                                       readonly>
+                            </label>
+
+                            <label>
+                                Código postal *
+                                <input type="text"
+                                       id="codigoPostal"
+                                       maxlength="5"
+                                       pattern="[0-9]{5}"
+                                       inputmode="numeric"
+                                       required>
+                            </label>
+
+                            <label>
+                                Referencia del asunto *
+                                <input type="text"
+                                       id="descripcion"
+                                       required>
+                            </label>
+
+                        </div>
+
+                    </form>
 
                     <div id="mensaje-final"
                          role="alert"
@@ -110,18 +176,14 @@
                                 id="btn-procede"
                                 type="button"
                                 disabled>
-
                             Registrar como procedente
-
                         </button>
 
                         <button class="ofi-button"
                                 id="btn-no-procede"
                                 type="button"
                                 disabled>
-
                             No procede
-
                         </button>
 
                     </div>
@@ -137,17 +199,37 @@
 </div>
 
 <script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+
 <script src="../../assets/js/oficialia/registro-final.js"></script>
 
 <script>
 
     let demanda = null;
+    let enviando = false;
+    let registroConfirmado = false;
 
     const btnProcede =
         document.getElementById('btn-procede');
 
     const btnNoProcede =
         document.getElementById('btn-no-procede');
+
+    const formulario =
+        document.getElementById('form-registro');
+
+    function valor(id) {
+
+        return document.getElementById(id).value.trim();
+
+    }
+
+    function texto(dato) {
+
+        return typeof dato === 'string'
+            ? dato.trim()
+            : '';
+
+    }
 
     async function iniciarPantalla() {
 
@@ -168,7 +250,6 @@
                 );
 
                 return;
-
             }
 
             RegistroFinal.llenar(
@@ -183,12 +264,33 @@
                 'ASUNTO_DIFERENTE'
 
                     ? 'Coincidencias revisadas'
-
                     : 'Sin duplicidad'
             );
 
-            btnProcede.disabled = false;
+            RegistroFinal.llenar(
+                'descripcion',
+                demanda.referencia
+            );
 
+            const anterior = RegistroFinal.leer(
+                'oficialia_resultado_registro'
+            );
+
+            if (anterior &&
+                anterior.firma === RegistroFinal.firma(demanda) &&
+                anterior.folio &&
+                anterior.idExpediente) {
+
+                registroConfirmado = true;
+
+                location.replace(
+                    'expediente-generado.html'
+                );
+
+                return;
+            }
+
+            btnProcede.disabled = false;
             btnNoProcede.disabled = false;
 
         } catch (error) {
@@ -199,45 +301,447 @@
 
     }
 
-    btnProcede.addEventListener('click', () => {
+    function obtenerDireccion() {
 
-        if (!demanda) return;
+        return {
+
+            calle: valor('calle'),
+
+            numeroExterior: valor('numeroExterior'),
+
+            numeroInterior: valor('numeroInterior'),
+
+            colonia: valor('colonia'),
+
+            municipio: valor('municipio'),
+
+            estado: valor('estado'),
+
+            codigoPostal: valor('codigoPostal')
+
+        };
+
+    }
+
+    function formatearDireccion(componentes) {
+
+        let direccion =
+
+            componentes.calle + ' ' +
+            componentes.numeroExterior;
+
+        if (componentes.numeroInterior) {
+
+            direccion +=
+                ', Interior ' +
+                componentes.numeroInterior;
+
+        }
+
+        direccion +=
+
+            ', Colonia ' + componentes.colonia +
+            ', ' + componentes.municipio +
+            ', ' + componentes.estado +
+            ', CP ' + componentes.codigoPostal;
+
+        return direccion;
+
+    }
+
+    function prepararPartes(componentes) {
+
+        const promovente = {
+            ...(demanda.promovente || {})
+        };
+
+        const demandado = {
+            ...(demanda.demandado || {})
+        };
+
+        const contactoAnterior =
+            promovente.contacto || {};
+
+        promovente.contacto = {
+
+            telefono:
+                texto(contactoAnterior.telefono) ||
+                texto(promovente.telefono),
+
+            correoElectronico:
+                texto(contactoAnterior.correoElectronico) ||
+                texto(promovente.correoElectronico) ||
+                texto(promovente.correo) ||
+                texto(promovente.email)
+
+        };
+
+        return {
+
+            idMateria: Number(demanda.idMateria),
+
+            tipoTramite: sessionStorage.getItem('ofiDenunciaAnonima') === 'true' ? 'DENUNCIA_ANONIMA' : demanda.tipoTramite,
+
+            fechaRecepcion: demanda.fechaRecepcion,
+
+            denunciaAnonima: sessionStorage.getItem('ofiDenunciaAnonima') === 'true',
+
+            promovente: sessionStorage.getItem('ofiDenunciaAnonima') === 'true'
+                ? {
+                    nombreCompleto: '',
+                    curpRfc: '',
+                    tipoPersona: '',
+                    contacto: {
+                        telefono: '',
+                        correoElectronico: ''
+                    }
+                }
+                : promovente,
+
+            demandado: demandado,
+
+            direccionComponentes: componentes,
+
+            referencia: valor('descripcion'),
+
+            dictamen: 'PROCEDENTE'
+
+        };
+
+    }
+
+    btnProcede.addEventListener('click', async () => {
+
+        if (!demanda || enviando || registroConfirmado) {
+
+            return;
+
+        }
+
+        RegistroFinal.ocultarMensaje();
+
+        if (!formulario.reportValidity()) {
+
+            return;
+
+        }
+
+        
+
+        const documentos =
+            RegistroFinal.leerSeleccion(demanda);
+
+        if (!Array.isArray(documentos)) {
+
+            RegistroFinal.mensaje(
+                'No se pudo comprobar la selección de documentos.'
+            );
+
+            return;
+
+        }
+
+        if (documentos.length > 0) {
+
+            RegistroFinal.mensaje(
+                'La carga definitiva de documentos todavía está pendiente. ' +
+                'No se registrará la solicitud sin guardar sus anexos.'
+            );
+
+            return;
+
+        }
+
+        if (demanda.estadoDuplicidad === 'ASUNTO_DIFERENTE') {
+
+            RegistroFinal.mensaje(
+                'El registro con coincidencias requiere una validación adicional.'
+            );
+
+            return;
+
+        }
 
         if (!confirm(
             '¿Confirmas que la solicitud es procedente?'
-        )) return;
+        )) {
 
-        RegistroFinal.guardar(
-            'oficialia_dictamen_borrador',
-            {
-                firma: RegistroFinal.firma(demanda),
-                decision: 'PROCEDENTE'
-            }
-        );
+            return;
+
+        }
+
+        enviando = true;
+
+        btnProcede.disabled = true;
+        btnNoProcede.disabled = true;
+
+        btnProcede.textContent =
+            'Registrando expediente...';
 
         RegistroFinal.mensaje(
-            'El dictamen fue seleccionado. ' +
-            'El registro definitivo y la carga de anexos ' +
-            'todavía requieren integración con el servidor.',
+            'Guardando la demanda en el servidor...',
             'info'
         );
+
+        try {
+
+            const componentes =
+                obtenerDireccion();
+
+            const direccion =
+                formatearDireccion(componentes);
+
+            const partes =
+                prepararPartes(componentes);
+
+            const parametros = new URLSearchParams();
+
+            parametros.set(
+                'idMateria',
+                String(demanda.idMateria)
+            );
+
+            parametros.set(
+                'direccion',
+                direccion
+            );
+
+            parametros.set(
+                'descripcion',
+                valor('descripcion')
+            );
+
+            parametros.set(
+                'partesJson',
+                JSON.stringify(partes)
+            );
+
+            parametros.set(
+                'nombrePromoventeBusqueda',
+                partes.promovente.nombreCompleto || ''
+            );
+
+            parametros.set(
+                'curpRfcPromoventeBusqueda',
+                partes.promovente.curpRfc || ''
+            );
+
+            parametros.set(
+                'aceptarDuplicidad',
+                'false'
+            );
+
+            const respuesta = await fetch(
+
+                '../../api/oficialia/mesas-oficio',
+
+                {
+
+                    method: 'POST',
+
+                    credentials: 'same-origin',
+
+                    headers: {
+
+                        'Content-Type':
+                            'application/x-www-form-urlencoded; charset=UTF-8',
+
+                        'Accept':
+                            'application/json'
+
+                    },
+
+                    body: parametros.toString()
+
+                }
+
+            );
+
+            if (respuesta.status === 401) {
+
+                throw new Error(
+                    'La sesión ha expirado. Inicia sesión nuevamente.'
+                );
+
+            }
+
+            const datos = await respuesta.json();
+
+            if (respuesta.status === 409) {
+
+                throw new Error(
+
+                    datos.mensaje ||
+
+                    'Se detectaron coincidencias. ' +
+                    'Verifica el asunto antes de registrarlo.'
+
+                );
+
+            }
+
+            if (!respuesta.ok || datos.ok === false) {
+
+                throw new Error(
+
+                    datos.mensaje ||
+
+                    'No fue posible registrar la demanda.'
+
+                );
+
+            }
+
+            // No generar un folio ficticio.
+            // El identificador debe provenir del servidor.
+
+            if (!datos.folio ||
+                Number(datos.idExpediente) <= 0 ||
+                !Number.isFinite(Number(datos.idExpediente))) {
+
+                registroConfirmado = true;
+
+                throw new Error(
+                    'El servidor respondió sin confirmar todos los ' +
+                    'identificadores. Consulta el historial antes de repetir.'
+                );
+
+            }
+
+            registroConfirmado = true;
+
+            RegistroFinal.guardar(
+
+                'oficialia_resultado_registro',
+
+                {
+
+                    ...datos,
+
+                    firma: RegistroFinal.firma(demanda),
+
+                    folio: datos.folio,
+
+                    idExpediente: datos.idExpediente,
+
+                    idMateria: demanda.idMateria,
+
+                    materia: demanda.materia,
+
+                    idJuzgado: demanda.idJuzgado,
+
+                    juzgado: demanda.juzgadoRecepcion,
+
+                    promovente: partes.promovente,
+
+                    demandado: partes.demandado,
+
+                    direccion: direccion,
+
+                    descripcion: valor('descripcion'),
+
+                    estatus: datos.estatus || '',
+
+                    fechaRecepcion: demanda.fechaRecepcion
+
+                }
+
+            );
+
+            RegistroFinal.guardar(
+
+                'oficialia_dictamen_borrador',
+
+                {
+
+                    firma: RegistroFinal.firma(demanda),
+
+                    decision: 'PROCEDENTE'
+
+                }
+
+            );
+
+            RegistroFinal.mensaje(
+                'Expediente registrado correctamente.',
+                'info'
+            );
+
+            location.href =
+                'expediente-generado.html';
+
+        } catch (error) {
+
+            RegistroFinal.mensaje(
+
+                error.message ||
+
+                'No fue posible completar el registro.'
+
+            );
+
+        } finally {
+
+            enviando = false;
+
+            btnProcede.disabled = registroConfirmado;
+
+            btnNoProcede.disabled = registroConfirmado;
+
+            btnProcede.textContent =
+                'Registrar como procedente';
+
+        }
 
     });
 
     btnNoProcede.addEventListener('click', () => {
 
-        if (!demanda) return;
+        if (!demanda || enviando || registroConfirmado) {
+
+            return;
+
+        }
 
         RegistroFinal.guardar(
+
             'oficialia_dictamen_borrador',
+
+            {
+
+                firma: RegistroFinal.firma(demanda),
+
+                decision: 'IMPROCEDENTE'
+
+            }
+
+        );
+
+        if (!formulario.reportValidity()) return;
+
+        const documentos = RegistroFinal.leerSeleccion(demanda);
+
+        if (!Array.isArray(documentos) || documentos.length > 0) {
+            RegistroFinal.mensaje(
+                'No se puede registrar mientras existan anexos pendientes.'
+            );
+            return;
+        }
+
+        const componentes = obtenerDireccion();
+
+        RegistroFinal.guardar(
+            'oficialia_datos_improcedencia',
             {
                 firma: RegistroFinal.firma(demanda),
-                decision: 'IMPROCEDENTE'
+                idMateria: demanda.idMateria,
+                direccion: formatearDireccion(componentes),
+                descripcion: valor('descripcion'),
+                partes: prepararPartes(componentes)
             }
         );
 
-        location.href =
-            'registro-improcedente.html';
+        location.href = 'registro-improcedente.html';
 
     });
 

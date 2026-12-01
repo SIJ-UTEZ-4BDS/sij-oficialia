@@ -112,7 +112,7 @@
                     <p class="ofi-final-nota">
 
                         Papeleta institucional de media hoja.
-                        Generación del acuse pendiente de integrar.
+                        Consulta e impresión del acuse de recepción.
 
                     </p>
 
@@ -163,125 +163,35 @@
 <script src="../../assets/js/oficialia/registro-final.js"></script>
 
 <script>
-
     let expedienteActual = null;
-
     async function iniciarPantalla() {
-
         try {
-
-            const sesion =
-                await FlujoOficialia.iniciar();
-
-            if (!sesion) return;
-
+            if (!await FlujoOficialia.iniciar()) return;
             RegistroFinal.activarExpedientes();
-
-            const resultado = RegistroFinal.leer(
-                'oficialia_resultado_registro'
-            );
-
-            if (!resultado || !resultado.folio) {
-
-                throw new Error(
-                    'Todavía no existe un expediente ' +
-                    'confirmado por el servidor.'
-                );
-
-            }
-
-            const expedientes =
-                await RegistroFinal.consultarExpedientes();
-
-            expedienteActual = expedientes.find(item =>
-
-                item.folio === resultado.folio
-
-            );
-
-            if (!expedienteActual) {
-
-                throw new Error(
-                    'No se encontró el expediente ' +
-                    'en el juzgado actual.'
-                );
-
-            }
-
-            document.getElementById(
-                'alerta-registro'
-            ).className =
-                'ofi-final-alerta ofi-final-exito';
-
-            document.getElementById(
-                'titulo-registro'
-            ).textContent =
-                'Solicitud registrada correctamente';
-
-            document.getElementById(
-                'texto-registro'
-            ).textContent =
-                'Expediente localizado en el servidor.';
-
-            RegistroFinal.llenar(
-                'folio',
-                expedienteActual.folioSolicitud ||
-                'Folio independiente no disponible'
-            );
-
-            RegistroFinal.llenar(
-                'expediente',
-                expedienteActual.numeroExpediente ||
-                expedienteActual.folio
-            );
-
-            RegistroFinal.llenar(
-                'materia',
-                expedienteActual.materia
-            );
-
-            RegistroFinal.llenar(
-                'mesa',
-                expedienteActual.mesa ||
-                'Sin mesa asignada'
-            );
-
-            document.getElementById(
-                'btn-expediente'
-            ).disabled = false;
-
+            expedienteActual = await RegistroFinal.recuperarConfirmado();
+            const e = expedienteActual;
+            document.getElementById('alerta-registro').className = 'ofi-final-alerta ofi-final-exito';
+            document.getElementById('titulo-registro').textContent = 'Solicitud registrada correctamente';
+            document.getElementById('texto-registro').textContent = 'Expediente localizado en el servidor.';
+            RegistroFinal.llenar('folio', e.folioRecepcion || 'No disponible');
+            RegistroFinal.llenar('expediente', e.numeroExpediente);
+            RegistroFinal.llenar('materia', e.materia);
+            RegistroFinal.llenar('mesa', e.mesa || 'Sin mesa asignada');
+            document.getElementById('btn-acuse').disabled = !(e.folioRecepcion && e.numeroExpediente);
+            document.getElementById('btn-expediente').disabled = false;
         } catch (error) {
-
-            document.getElementById(
-                'alerta-registro'
-            ).className =
-                'ofi-final-alerta ofi-final-error';
-
-            document.getElementById(
-                'titulo-registro'
-            ).textContent =
-                'Registro no confirmado';
-
-            document.getElementById(
-                'texto-registro'
-            ).textContent = error.message;
-
+            document.getElementById('alerta-registro').className = 'ofi-final-alerta ofi-final-error';
+            document.getElementById('titulo-registro').textContent = 'Registro no confirmado';
+            document.getElementById('texto-registro').textContent = error.message;
         }
-
     }
-
-    document.getElementById('btn-expediente')
-        .addEventListener('click', () => {
-
-            if (!expedienteActual) return;
-
-            location.href =
-                'bandeja-expedientes.html';
-
-        });
-
+    document.getElementById('btn-acuse').onclick = () => {
+        if (expedienteActual) location.href = RegistroFinal.enlace('papeleta-recepcion.html', expedienteActual);
+    };
+    document.getElementById('btn-expediente').onclick = () => {
+        if (expedienteActual) location.href = RegistroFinal.enlace('detalle-expediente.html', expedienteActual);
+    };
     iniciarPantalla();
-
 </script>
 
 </body>

@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SIJ Morelos | Anexo seleccionado</title>
+
+    <link rel="stylesheet"
+          href="../../assets/css/oficialia-ui.css">
+
+    <style>
+        .anexo-card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 850px;
+        }
+
+        .anexo-card h2 {
+            color: #5D5E5F;
+            font-size: 20px;
+            margin: 0 0 12px;
+        }
+
+        .anexo-descripcion {
+            color: #64746C;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .anexo-campo {
+            margin-bottom: 22px;
+        }
+
+        .anexo-campo label {
+            display: block;
+            font-size: 14px;
+            color: #5D5E5F;
+            margin-bottom: 9px;
+        }
+
+        .anexo-seleccion {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #DDE4DF;
+            border-radius: 5px;
+            padding: 14px;
+        }
+
+        .anexo-seleccion input[type="file"] {
+            max-width: 100%;
+            color: #64746C;
+            font-size: 13px;
+        }
+
+        .anexo-documento {
+            background: #E8F3ED;
+            border-radius: 6px;
+            padding: 20px;
+            margin-top: 22px;
+        }
+
+        .anexo-documento strong {
+            display: block;
+            color: #4A5D45;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .anexo-documento p {
+            color: #64746C;
+            font-size: 13px;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .anexo-acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .anexo-mensaje {
+            font-size: 13px;
+            color: #64746C;
+            margin-top: 18px;
+            line-height: 1.5;
+        }
+
+        .anexo-mensaje.error {
+            color: #A33B32;
+        }
+
+        @media(max-width: 650px) {
+            .anexo-seleccion {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body class="ofi-page ofi-panel-page ofi-flujo-page">
+
+<div class="ofi-shell">
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+    <div class="ofi-main">
+
+        <div id="ofi-topbar-contenedor"></div>
+
+        <main class="ofi-content">
+
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / EXPEDIENTES
+                </p>
+
+                <h1 class="ofi-title">
+                    Documento seleccionado
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Adjuntar documentación al expediente.
+                </p>
+
+                <section class="anexo-card">
+
+                    <h2>Adjuntar documentación</h2>
+
+                    <p class="anexo-descripcion">
+                        Selecciona un archivo para incorporarlo
+                        al expediente correspondiente.
+                    </p>
+
+                    <div class="anexo-campo">
+
+                        <label for="archivo">
+                            Carga de archivo
+                        </label>
+
+                        <div class="anexo-seleccion">
+
+                            <input
+                                    type="file"
+                                    id="archivo"
+                                    accept=".pdf,.jpg,.jpeg,.png"
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <div class="anexo-documento">
+
+                        <strong>
+                            Documento seleccionado
+                        </strong>
+
+                        <p id="nombre-archivo">
+                            No se ha seleccionado ningún documento.
+                        </p>
+
+                        <p id="tamano-archivo"
+                           style="margin-top:8px;">
+                        </p>
+
+                    </div>
+
+                    <p id="mensaje"
+                       class="anexo-mensaje"
+                       role="status"></p>
+
+                    <div class="anexo-acciones">
+
+                        <button
+                                type="button"
+                                id="btn-continuar"
+                                class="ofi-button ofi-button-primary"
+                                disabled>
+
+                            Continuar
+
+                        </button>
+
+                        <button
+                                type="button"
+                                id="btn-regresar"
+                                class="ofi-button">
+
+                            Regresar
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script>
+
+    const archivo = document.getElementById('archivo');
+
+    const nombre = document.getElementById('nombre-archivo');
+
+    const tamano = document.getElementById('tamano-archivo');
+
+    const mensaje = document.getElementById('mensaje');
+
+    const continuar = document.getElementById('btn-continuar');
+
+    let archivoSeleccionado = null;
+
+    archivo.addEventListener('change', function() {
+
+        archivoSeleccionado = null;
+
+        continuar.disabled = true;
+
+        nombre.textContent =
+            'No se ha seleccionado ningún documento.';
+
+        tamano.textContent = '';
+
+        mensaje.textContent = '';
+
+        mensaje.classList.remove('error');
+
+        const documento = archivo.files[0];
+
+        if (!documento) return;
+
+        const extension = documento.name
+            .split('.')
+            .pop()
+            .toLowerCase();
+
+        const permitidos = ['pdf', 'jpg', 'jpeg', 'png'];
+
+        if (!permitidos.includes(extension)) {
+
+            mensaje.textContent =
+                'Formato no permitido. Selecciona PDF o imagen.';
+
+            mensaje.classList.add('error');
+
+            archivo.value = '';
+
+            return;
+        }
+
+        if (documento.size === 0 ||
+            documento.size > 10 * 1024 * 1024) {
+
+            mensaje.textContent =
+                'El archivo está vacío o supera el límite de 10 MB.';
+
+            mensaje.classList.add('error');
+
+            archivo.value = '';
+
+            return;
+        }
+
+        archivoSeleccionado = documento;
+
+        nombre.textContent = documento.name;
+
+        tamano.textContent =
+            'Tamaño: ' +
+            (documento.size / 1024 / 1024).toFixed(2) +
+            ' MB';
+
+        continuar.disabled = false;
+
+        mensaje.textContent =
+            'Documento seleccionado correctamente.';
+
+    });
+
+    continuar.addEventListener('click', function() {
+
+        if (!archivoSeleccionado) return;
+
+        const parametros = new URLSearchParams();
+
+        parametros.set('archivo', archivoSeleccionado.name);
+
+        parametros.set(
+            'tipo',
+            archivoSeleccionado.type || 'application/octet-stream'
+        );
+
+        window.location.href =
+            'cargar-anexo.html?' + parametros.toString();
+
+    });
+
+    document.getElementById('btn-regresar')
+        .addEventListener('click', function() {
+
+            history.back();
+
+        });
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SIJ Morelos | Configuración guardada</title>
+
+    <link rel="stylesheet"
+          href="../../assets/css/oficialia-ui.css">
+
+    <style>
+        .config-card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 850px;
+        }
+
+        .config-card h2 {
+            font-size: 20px;
+            color: #5D5E5F;
+            margin: 0 0 12px;
+        }
+
+        .config-descripcion {
+            color: #64746C;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .config-aviso {
+            background: #E8F3ED;
+            padding: 18px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+        }
+
+        .config-aviso strong {
+            color: #4A5D45;
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .config-aviso p {
+            color: #64746C;
+            font-size: 13px;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .config-campos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .config-campo label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #5D5E5F;
+        }
+
+        .config-campo input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            border: 1px solid #DDE4DF;
+            border-radius: 4px;
+            color: #64746C;
+            background: #FFFFFF;
+            font: inherit;
+        }
+
+        .config-acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .config-mensaje {
+            margin-top: 18px;
+            color: #64746C;
+            font-size: 13px;
+        }
+
+        @media(max-width: 650px) {
+            .config-campos {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="ofi-page ofi-panel-page">
+
+<div class="ofi-shell">
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+    <div class="ofi-main">
+
+        <div id="ofi-topbar-contenedor"></div>
+
+        <main class="ofi-content">
+
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / ADMINISTRACIÓN
+                </p>
+
+                <h1 class="ofi-title">
+                    Cambios de configuración guardados
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Resultado de la actualización visual institucional
+                </p>
+
+                <section class="config-card">
+
+                    <h2>Configuración actualizada</h2>
+
+                    <p class="config-descripcion">
+                        Los nuevos parámetros institucionales
+                        quedaron registrados para el prototipo.
+                    </p>
+
+                    <div class="config-aviso">
+
+                        <strong id="estado-titulo">
+                            Resultado de la configuración
+                        </strong>
+
+                        <p id="estado-descripcion">
+                            Consultando el resultado de la operación.
+                        </p>
+
+                    </div>
+
+                    <div class="config-campos">
+
+                        <div class="config-campo">
+
+                            <label for="primario">
+                                Primario
+                            </label>
+
+                            <input type="text"
+                                   id="primario"
+                                   readonly
+                                   placeholder="Valor no disponible">
+
+                        </div>
+
+                        <div class="config-campo">
+
+                            <label for="fondo">
+                                Fondo
+                            </label>
+
+                            <input type="text"
+                                   id="fondo"
+                                   readonly
+                                   placeholder="Valor no disponible">
+
+                        </div>
+
+                    </div>
+
+                    <p class="config-mensaje" id="mensaje"
+                       role="status"></p>
+
+                    <div class="config-acciones">
+
+                        <button type="button"
+                                class="ofi-button"
+                                id="btn-configuracion">
+
+                            Volver a configuración
+
+                        </button>
+
+                        <a href="index.html"
+                           class="ofi-button ofi-button-primary">
+
+                            Ir al panel
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script>
+
+    const parametros = new URLSearchParams(
+        window.location.search
+    );
+
+    const confirmacion = parametros.get('confirmacion');
+
+    const primario = parametros.get('primario');
+    const fondo = parametros.get('fondo');
+
+    document.getElementById('primario').value =
+        primario || '';
+
+    document.getElementById('fondo').value =
+        fondo || '';
+
+    if (confirmacion === '1') {
+
+        document.getElementById('estado-titulo').textContent =
+            'Configuración guardada correctamente';
+
+        document.getElementById('estado-descripcion').textContent =
+            'El servidor confirmó el registro de los parámetros institucionales.';
+
+    } else {
+
+        document.getElementById('estado-titulo').textContent =
+            'Confirmación pendiente';
+
+        document.getElementById('estado-descripcion').textContent =
+            'Los cambios están pendientes de confirmación por el servidor.';
+
+    }
+
+    document.getElementById('btn-configuracion')
+        .addEventListener('click', function() {
+
+            history.back();
+
+        });
+
+</script>
+
+</body>
+</html>

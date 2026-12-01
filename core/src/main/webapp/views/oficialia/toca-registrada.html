@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>SIJ Morelos | Toca registrada</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="../../assets/css/oficialia-ui.css">
+    <link rel="stylesheet" href="../../assets/css/registro-final.css">
+
+    <style>
+        .toca-card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 32px;
+        }
+
+        .toca-aviso {
+            background: #E8F3ED;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .toca-aviso h2 {
+            color: #4A5D45;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0 0 10px;
+        }
+
+        .toca-aviso p {
+            font-size: 13px;
+            color: #64746C;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .toca-campos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 24px;
+        }
+
+        .toca-campo label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .toca-campo input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            background: #FFFFFF;
+            border: 1px solid #DDE4DF;
+            border-radius: 4px;
+            color: #64746C;
+            font: inherit;
+        }
+
+        .toca-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 25px;
+        }
+
+        .toca-mensaje {
+            font-size: 13px;
+            color: #64746C;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 700px) {
+            .toca-campos {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page">
+
+<div class="ofi-shell">
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+    <div class="ofi-main">
+
+        <div id="ofi-topbar-contenedor"></div>
+
+        <main class="ofi-content">
+
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+                <h1 class="ofi-title">
+                    Toca registrada - Turno confirmado
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Oficialía registra la Toca.
+                    Segunda instancia programa fecha y horario.
+                </p>
+
+                <section class="toca-card">
+
+                    <div class="toca-aviso">
+
+                        <h2 id="titulo-aviso">
+                            Confirmación del turno
+                        </h2>
+
+                        <p id="descripcion-aviso">
+                            La información de la Toca se mostrará
+                            cuando el servidor confirme su registro.
+                        </p>
+
+                    </div>
+
+                    <div class="toca-campos">
+
+                        <div class="toca-campo">
+
+                            <label for="expediente">
+                                Expediente
+                            </label>
+
+                            <input id="expediente" readonly>
+
+                        </div>
+
+                        <div class="toca-campo">
+
+                            <label for="id-toca">
+                                Identificador de Toca
+                            </label>
+
+                            <input id="id-toca" readonly>
+
+                        </div>
+
+                        <div class="toca-campo">
+
+                            <label for="sala">
+                                Sala
+                            </label>
+
+                            <input id="sala" readonly>
+
+                        </div>
+
+                        <div class="toca-campo">
+
+                            <label for="magistrado">
+                                Magistrado
+                            </label>
+
+                            <input id="magistrado" readonly>
+
+                        </div>
+
+                        <div class="toca-campo">
+
+                            <label for="estado">
+                                Estado de Toca
+                            </label>
+
+                            <input id="estado" readonly>
+
+                        </div>
+
+                        <div class="toca-campo">
+
+                            <label for="fecha-horario">
+                                Fecha y horario
+                            </label>
+
+                            <input id="fecha-horario" readonly>
+
+                        </div>
+
+                    </div>
+
+                    <p id="mensaje"
+                       class="toca-mensaje"
+                       role="status"></p>
+
+                    <div class="toca-actions">
+
+                        <a href="bandeja-expedientes.html"
+                           class="ofi-button ofi-button-primary">
+
+                            Volver al expediente
+
+                        </a>
+
+                        <button type="button"
+                                id="btn-auditoria"
+                                class="ofi-button"
+                                disabled>
+
+                            Ver auditoría
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+
+<script>
+
+    const mensaje = document.getElementById('mensaje');
+
+    async function iniciarPantalla() {
+
+        try {
+
+            await FlujoOficialia.iniciar();
+
+            const respuesta = await fetch(
+                '../../api/auth/session',
+                {
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                }
+            );
+
+            const sesion = await respuesta.json();
+
+            if (!respuesta.ok || !sesion.ok) {
+                return;
+            }
+
+            const roles = [
+                'ADMIN_OFICIALIA',
+                'OPERADOR_OFICIALIA'
+            ];
+
+            if (!roles.includes(sesion.rol)) {
+
+                mensaje.textContent =
+                    'No tienes autorización para consultar esta pantalla.';
+
+                return;
+            }
+
+            mensaje.textContent =
+                'Pendiente de consultar una Toca confirmada '
+                + 'por el servidor de Segunda instancia.';
+
+        } catch (error) {
+
+            mensaje.textContent =
+                'No fue posible comprobar la sesión institucional.';
+
+            console.error(error);
+        }
+    }
+
+    iniciarPantalla();
+
+</script>
+
+</body>
+</html>

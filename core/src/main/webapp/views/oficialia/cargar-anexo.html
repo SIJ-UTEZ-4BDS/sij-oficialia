@@ -1,0 +1,649 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>SIJ Morelos | Cargar anexo</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="../../assets/css/oficialia-ui.css">
+    <link rel="stylesheet" href="../../assets/css/registro-final.css">
+
+    <style>
+        .anexo-card {
+            background: #FFFFFF;
+            padding: 32px;
+            border-radius: 12px;
+        }
+
+        .anexo-card h2 {
+            font-size: 21px;
+            color: #5D5E5F;
+            margin: 0 0 24px;
+            font-weight: 600;
+        }
+
+        .anexo-campos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 24px;
+            margin-bottom: 22px;
+        }
+
+        .anexo-campo label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .anexo-campo input,
+        .anexo-campo select {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #DDE4DF;
+            border-radius: 4px;
+            background: #FFFFFF;
+            color: #64746C;
+            padding: 13px;
+            font: inherit;
+        }
+
+        .anexo-nombre {
+            margin-bottom: 22px;
+        }
+
+        .anexo-zona {
+            background: #E8F3ED;
+            border: 1px dashed #BACCC0;
+            border-radius: 7px;
+            padding: 25px;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .anexo-zona:hover,
+        .anexo-zona.activa {
+            background: #DCECE2;
+            border-color: #4A5D45;
+        }
+
+        .anexo-zona strong {
+            color: #4A5D45;
+            font-size: 15px;
+        }
+
+        .anexo-zona p {
+            color: #64746C;
+            font-size: 13px;
+            margin: 10px 0 0;
+        }
+
+        .anexo-archivo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid #DDE4DF;
+            border-radius: 6px;
+            margin-top: 16px;
+            padding: 15px;
+        }
+
+        .anexo-archivo[hidden] {
+            display: none;
+        }
+
+        .anexo-archivo i {
+            font-size: 25px;
+            color: #4A5D45;
+        }
+
+        .anexo-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .anexo-info strong {
+            display: block;
+            color: #4A5D45;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .anexo-info small {
+            color: #64746C;
+        }
+
+        .anexo-quitar {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: #A33B32;
+            font-size: 18px;
+        }
+
+        .anexo-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        .anexo-mensaje {
+            padding: 15px;
+            margin-top: 18px;
+            background: #F4F7F5;
+            color: #4A5D45;
+            border: 1px solid #DDE4DF;
+            border-radius: 5px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .anexo-mensaje.error {
+            background: #FBEAE6;
+            color: #A33B32;
+            border-color: #F0CBC4;
+        }
+
+        .anexo-mensaje[hidden] {
+            display: none;
+        }
+
+        @media (max-width: 700px) {
+            .anexo-campos {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page">
+
+<div class="ofi-shell">
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+    <div class="ofi-main">
+
+        <div id="ofi-topbar-contenedor"></div>
+
+        <main class="ofi-content">
+
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+                <h1 class="ofi-title">
+                    Cargar anexo al expediente
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Selecciona un documento PDF y clasifícalo
+                    como parte del expediente.
+                </p>
+
+                <section class="anexo-card">
+
+                    <h2>Adjuntar documento individual</h2>
+
+                    <form id="form-anexo">
+
+                        <div class="anexo-campos">
+
+                            <div class="anexo-campo">
+
+                                <label for="expediente">
+                                    Expediente
+                                </label>
+
+                                <input id="expediente"
+                                       placeholder="Expediente seleccionado"
+                                       readonly>
+
+                            </div>
+
+                            <div class="anexo-campo">
+
+                                <label for="tipo-documento">
+                                    Tipo de documento *
+                                </label>
+
+                                <select id="tipo-documento"
+                                        required>
+
+                                    <option value="">
+                                        Seleccionar documento
+                                    </option>
+
+                                    <option value="DEMANDA">
+                                        Demanda
+                                    </option>
+
+                                    <option value="IDENTIFICACION">
+                                        Identificación
+                                    </option>
+
+                                    <option value="ANEXO">
+                                        Anexo
+                                    </option>
+
+                                    <option value="EVIDENCIA">
+                                        Evidencia
+                                    </option>
+
+                                    <option value="OFICIO">
+                                        Oficio
+                                    </option>
+
+                                    <option value="OTRO">
+                                        Otro documento
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <div class="anexo-campo anexo-nombre">
+
+                            <label for="nombre-archivo">
+                                Nombre del archivo
+                            </label>
+
+                            <input id="nombre-archivo"
+                                   placeholder="Seleccionar archivo PDF"
+                                   readonly>
+
+                        </div>
+
+                        <input type="file"
+                               id="archivo"
+                               accept=".pdf,application/pdf"
+                               hidden>
+
+                        <div class="anexo-zona"
+                             id="zona"
+                             role="button"
+                             tabindex="0">
+
+                            <strong>
+                                Área para seleccionar o arrastrar documento
+                            </strong>
+
+                            <p>
+                                Selecciona un archivo PDF.
+                                Tamaño máximo: 10 MB.
+                            </p>
+
+                        </div>
+
+                        <div id="archivo-seleccionado"
+                             class="anexo-archivo"
+                             hidden>
+
+                            <i class="bi bi-file-earmark-pdf"></i>
+
+                            <div class="anexo-info">
+
+                                <strong id="archivo-nombre"></strong>
+
+                                <small id="archivo-tamano"></small>
+
+                            </div>
+
+                            <button type="button"
+                                    class="anexo-quitar"
+                                    id="btn-quitar"
+                                    aria-label="Eliminar archivo">
+
+                                <i class="bi bi-x-lg"></i>
+
+                            </button>
+
+                        </div>
+
+                        <div id="mensaje"
+                             class="anexo-mensaje"
+                             role="status"
+                             hidden></div>
+
+                        <div class="anexo-actions">
+
+                            <button type="submit"
+                                    id="btn-guardar"
+                                    class="ofi-button ofi-button-primary"
+                                    disabled>
+
+                                Guardar anexo
+
+                            </button>
+
+                            <a href="anexos-expediente.html"
+                               class="ofi-button">
+
+                                Cancelar
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+<script src="../../assets/js/oficialia/registro-final.js"></script>
+
+<script>
+
+    const formulario = document.getElementById('form-anexo');
+    const archivoInput = document.getElementById('archivo');
+    const zona = document.getElementById('zona');
+    const tipo = document.getElementById('tipo-documento');
+    const mensaje = document.getElementById('mensaje');
+    const guardar = document.getElementById('btn-guardar');
+
+    let archivoSeleccionado = null;
+    let sesionValida = false;
+    let expedienteValido = false;
+    let seleccionVersion = 0;
+
+    function mostrarMensaje(texto, error = false) {
+
+        mensaje.textContent = texto;
+
+        mensaje.classList.toggle('error', error);
+
+        mensaje.hidden = false;
+
+    }
+
+    function actualizarBoton() {
+
+        guardar.disabled =
+            !sesionValida
+            || !archivoSeleccionado
+            || !tipo.value;
+
+    }
+
+    function quitarArchivo() {
+
+        seleccionVersion++;
+
+        archivoSeleccionado = null;
+
+        archivoInput.value = '';
+
+        document.getElementById('nombre-archivo').value = '';
+
+        document.getElementById(
+            'archivo-seleccionado'
+        ).hidden = true;
+
+        actualizarBoton();
+
+    }
+
+    async function seleccionarArchivo(archivo) {
+
+        quitarArchivo();
+
+        const version = seleccionVersion;
+
+        mensaje.hidden = true;
+
+        if (!archivo) return;
+
+        if (!archivo.name.toLowerCase().endsWith('.pdf')) {
+
+            mostrarMensaje(
+                'Únicamente se permiten archivos PDF.',
+                true
+            );
+
+            return;
+        }
+
+        if (archivo.size === 0
+            || archivo.size > 10 * 1024 * 1024) {
+
+            mostrarMensaje(
+                'El archivo está vacío o supera los 10 MB.',
+                true
+            );
+
+            return;
+        }
+
+        try {
+
+            const firma = await archivo.slice(0, 5).text();
+
+            if (version !== seleccionVersion) return;
+
+            if (firma !== '%PDF-') {
+
+                mostrarMensaje(
+                    'El archivo seleccionado no tiene una firma PDF válida.',
+                    true
+                );
+
+                return;
+            }
+
+            archivoSeleccionado = archivo;
+
+            document.getElementById(
+                'nombre-archivo'
+            ).value = archivo.name;
+
+            document.getElementById(
+                'archivo-nombre'
+            ).textContent = archivo.name;
+
+            document.getElementById(
+                'archivo-tamano'
+            ).textContent =
+                (archivo.size / 1024 / 1024).toFixed(2) + ' MB';
+
+            document.getElementById(
+                'archivo-seleccionado'
+            ).hidden = false;
+
+            actualizarBoton();
+
+        } catch (error) {
+
+            mostrarMensaje(
+                'No se pudo leer el archivo seleccionado.',
+                true
+            );
+
+        }
+    }
+
+    zona.addEventListener('click', function () {
+
+        if (sesionValida) archivoInput.click();
+
+    });
+
+    zona.addEventListener('keydown', function (evento) {
+
+        if (evento.key === 'Enter' || evento.key === ' ') {
+
+            evento.preventDefault();
+
+            if (sesionValida) archivoInput.click();
+        }
+
+    });
+
+    archivoInput.addEventListener('change', function () {
+
+        seleccionarArchivo(archivoInput.files[0]);
+
+    });
+
+    zona.addEventListener('dragover', function (evento) {
+
+        evento.preventDefault();
+
+        if (sesionValida) zona.classList.add('activa');
+
+    });
+
+    zona.addEventListener('dragleave', function () {
+
+        zona.classList.remove('activa');
+
+    });
+
+    zona.addEventListener('drop', function (evento) {
+
+        evento.preventDefault();
+
+        zona.classList.remove('activa');
+
+        if (!sesionValida) return;
+
+        if (evento.dataTransfer.files.length !== 1) {
+
+            mostrarMensaje(
+                'Selecciona únicamente un documento a la vez.',
+                true
+            );
+
+            return;
+        }
+
+        seleccionarArchivo(evento.dataTransfer.files[0]);
+
+    });
+
+    document.getElementById('btn-quitar')
+        .addEventListener('click', quitarArchivo);
+
+    tipo.addEventListener('change', actualizarBoton);
+
+    formulario.addEventListener('submit', function (evento) {
+
+        evento.preventDefault();
+
+        if (!sesionValida || !archivoSeleccionado) return;
+
+        if (!formulario.reportValidity()) return;
+
+        if (!expedienteValido) {
+
+            mostrarMensaje(
+                'Selecciona primero un expediente autorizado.',
+                true
+            );
+
+            return;
+        }
+
+        mostrarMensaje(
+            'Documento validado. La carga definitiva a Cloudinary '
+            + 'y Oracle todavía requiere conectar el servicio del servidor.'
+        );
+
+    });
+
+    async function iniciarPantalla() {
+
+        try {
+
+            await FlujoOficialia.iniciar();
+
+            const respuesta = await fetch(
+                '../../api/auth/session',
+                {
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                }
+            );
+
+            const sesion = await respuesta.json();
+
+            if (!respuesta.ok || !sesion.ok) return;
+
+            const roles = [
+                'ADMIN_OFICIALIA',
+                'OPERADOR_OFICIALIA'
+            ];
+
+            if (!roles.includes(sesion.rol)) {
+
+                mostrarMensaje(
+                    'No tienes autorización para adjuntar documentos.',
+                    true
+                );
+
+                return;
+            }
+
+            sesionValida = true;
+
+            const resultado = RegistroFinal.leer(
+                'oficialia_resultado_registro'
+            );
+
+            if (resultado && resultado.folio) {
+
+                const expedientes =
+                    await RegistroFinal.consultarExpedientes();
+
+                const expediente = expedientes.find(item =>
+                    String(item.folio) === String(resultado.folio)
+                );
+
+                if (expediente) {
+
+                    document.getElementById(
+                        'expediente'
+                    ).value =
+                        expediente.numeroExpediente
+                        || expediente.folio;
+
+                    expedienteValido = true;
+
+                }
+            }
+
+            actualizarBoton();
+
+        } catch (error) {
+
+            mostrarMensaje(
+                'No se pudo comprobar la sesión o consultar el expediente.',
+                true
+            );
+
+            console.error(error);
+        }
+    }
+
+    iniciarPantalla();
+
+</script>
+
+</body>
+</html>

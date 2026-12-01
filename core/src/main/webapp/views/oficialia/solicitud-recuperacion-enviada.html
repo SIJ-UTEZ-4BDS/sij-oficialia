@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SIJ Morelos | Solicitud enviada</title>
+
+    <link rel="stylesheet" href="../../assets/css/oficialia-ui.css">
+
+    <style>
+        .recuperacion-card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 850px;
+        }
+
+        .recuperacion-aviso {
+            background: #E8F3ED;
+            padding: 22px;
+            border-radius: 7px;
+            margin-bottom: 24px;
+        }
+
+        .recuperacion-aviso h2 {
+            color: #4A5D45;
+            font-size: 18px;
+            margin: 0 0 12px;
+        }
+
+        .recuperacion-aviso p {
+            color: #64746C;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .recuperacion-correo {
+            border: 1px solid #DDE4DF;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 22px;
+        }
+
+        .recuperacion-correo label {
+            display: block;
+            color: #5D5E5F;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .recuperacion-correo input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #DDE4DF;
+            border-radius: 4px;
+            background: #F4F7F5;
+            color: #64746C;
+        }
+
+        .recuperacion-acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .recuperacion-mensaje {
+            color: #64746C;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body class="ofi-page ofi-panel-page">
+
+<div class="ofi-shell">
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+    <div class="ofi-main">
+
+        <div id="ofi-topbar-contenedor"></div>
+
+        <main class="ofi-content">
+
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / SEGURIDAD
+                </p>
+
+                <h1 class="ofi-title">
+                    Solicitud de recuperación enviada
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Confirmación del proceso de recuperación de acceso
+                </p>
+
+                <section class="recuperacion-card">
+
+                    <div class="recuperacion-aviso">
+
+                        <h2>Solicitud registrada</h2>
+
+                        <p>
+                            Si el correo corresponde a una cuenta
+                            registrada, recibirás las instrucciones
+                            necesarias para recuperar tu acceso
+                            al sistema.
+                        </p>
+
+                    </div>
+
+                    <div class="recuperacion-correo">
+
+                        <label for="correo">
+                            Correo institucional
+                        </label>
+
+                        <input
+                                type="email"
+                                id="correo"
+                                readonly
+                                placeholder="Correo utilizado en la solicitud">
+
+                    </div>
+
+                    <p class="recuperacion-mensaje" id="mensaje">
+                        Revisa tu correo institucional y sigue
+                        las instrucciones recibidas.
+                    </p>
+
+                    <div class="recuperacion-acciones">
+
+                        <a href="recuperar-acceso.html"
+                           class="ofi-button ofi-button-primary">
+
+                            Volver al inicio
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+
+<script>
+
+    const parametros = new URLSearchParams(
+        window.location.search
+    );
+
+    const correo = parametros.get('correo');
+
+    if (correo) {
+        document.getElementById('correo').value = correo;
+    }
+
+    if (window.FlujoOficialia
+        && typeof FlujoOficialia.iniciar === 'function') {
+
+        FlujoOficialia.iniciar();
+
+    }
+
+</script>
+
+</body>
+</html>

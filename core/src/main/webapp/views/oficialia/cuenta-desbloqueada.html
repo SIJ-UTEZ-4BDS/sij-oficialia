@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIJ Morelos | Cuenta desbloqueada</title>
+
+    <link rel="stylesheet" href="../../assets/css/oficialia-ui.css">
+    <link rel="stylesheet" href="../../assets/css/registro-final.css">
+
+    <style>
+        .desbloqueo-card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 30px;
+        }
+
+        .desbloqueo-aviso {
+            background: #E8F3ED;
+            border-radius: 7px;
+            padding: 22px;
+            margin-bottom: 24px;
+        }
+
+        .desbloqueo-aviso h2 {
+            color: #4A5D45;
+            font-size: 17px;
+            margin: 0 0 10px;
+        }
+
+        .desbloqueo-aviso p {
+            color: #64746C;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .desbloqueo-campos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .desbloqueo-campo label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #5D5E5F;
+        }
+
+        .desbloqueo-campo input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            border: 1px solid #DDE4DF;
+            border-radius: 4px;
+            color: #64746C;
+            background: #FFFFFF;
+            font: inherit;
+        }
+
+        .desbloqueo-acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 25px;
+        }
+
+        .desbloqueo-mensaje {
+            color: #64746C;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 650px) {
+            .desbloqueo-campos {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="ofi-page ofi-panel-page ofi-flujo-page ofi-final-page">
+
+<div class="ofi-shell">
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+    <div class="ofi-main">
+
+        <div id="ofi-topbar-contenedor"></div>
+
+        <main class="ofi-content">
+
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / SEGURIDAD
+                </p>
+
+                <h1 class="ofi-title">
+                    Cuenta desbloqueada
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Confirmación de control de acceso de personal
+                </p>
+
+                <section class="desbloqueo-card">
+
+                    <div class="desbloqueo-aviso">
+
+                        <h2>Operación administrativa confirmada</h2>
+
+                        <p>
+                            La cuenta está nuevamente habilitada
+                            para realizar el siguiente intento
+                            de inicio de sesión.
+                        </p>
+
+                    </div>
+
+                    <div class="desbloqueo-campos">
+
+                        <div class="desbloqueo-campo">
+
+                            <label for="usuario">
+                                Usuario
+                            </label>
+
+                            <input type="text"
+                                   id="usuario"
+                                   readonly
+                                   placeholder="Usuario procesado">
+
+                        </div>
+
+                        <div class="desbloqueo-campo">
+
+                            <label for="estado">
+                                Estado
+                            </label>
+
+                            <input type="text"
+                                   id="estado"
+                                   readonly
+                                   value="ACTIVO">
+
+                        </div>
+
+                    </div>
+
+                    <p id="mensaje"
+                       class="desbloqueo-mensaje"
+                       role="status"></p>
+
+                    <div class="desbloqueo-acciones">
+
+                        <button type="button"
+                                class="ofi-button"
+                                id="btn-usuarios">
+                            Volver a usuarios
+                        </button>
+
+                        <a href="../admin/index.html"
+                           class="ofi-button ofi-button-primary">
+                            Ir al panel
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+
+<script>
+
+    const parametros = new URLSearchParams(
+        window.location.search
+    );
+
+    const usuario = parametros.get('usuario');
+    const estado = parametros.get('estado');
+    const confirmacion = parametros.get('confirmacion');
+
+    document.getElementById('usuario').value =
+        usuario || 'No disponible';
+
+    document.getElementById('estado').value =
+        confirmacion === '1' && estado === 'ACTIVO'
+            ? 'ACTIVO'
+            : 'Pendiente de confirmar';
+
+    document.getElementById('mensaje').textContent =
+        confirmacion === '1'
+            ? 'La operación fue confirmada por el módulo administrativo.'
+            : 'Vista de confirmación. Los datos definitivos se recibirán del módulo de administración.';
+
+    document.getElementById('btn-usuarios')
+        .addEventListener('click', function() {
+
+            if (history.length > 1) {
+                history.back();
+            } else {
+                location.href = '../admin/index.html';
+            }
+
+        });
+
+    if (window.FlujoOficialia
+        && typeof FlujoOficialia.iniciar === 'function') {
+        FlujoOficialia.iniciar();
+    }
+
+</script>
+
+</body>
+</html>

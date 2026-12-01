@@ -144,7 +144,7 @@ const ExpedientesOficialia = (() => {
                 && item.activo !== '0';
 
 
-            return activo
+            return activo && Number(item.idExpediente) > 0
                 && String(item.estatus).toUpperCase()
                 !== 'IMPROCEDENTE';
 
@@ -155,24 +155,67 @@ const ExpedientesOficialia = (() => {
 
     async function recuperarExpediente() {
 
-
         const folio = obtenerFolio();
-
-
-        if (!folio) {
-            throw new Error(
-                'Selecciona primero un expediente desde la bandeja.'
-            );
-        }
-
 
         const expedientes = await recuperarExpedientes();
 
+        if (!folio) {
+
+            const tabla = elemento('tabla-mesas');
+
+            if (tabla) {
+
+                tabla.replaceChildren();
+
+                const fila = tabla.insertRow();
+                const celda = fila.insertCell();
+
+                celda.colSpan = 4;
+
+                const selector = document.createElement('select');
+
+                selector.style.width = '100%';
+                selector.style.padding = '12px';
+
+                selector.add(
+                    new Option('Seleccionar expediente', '')
+                );
+
+                expedientes.forEach(item => {
+
+                    selector.add(new Option(
+                        (item.numeroExpediente || item.folio)
+                        + ' - ' + item.materia,
+                        item.folio
+                    ));
+
+                });
+
+                selector.addEventListener('change', () => {
+
+                    if (!selector.value) return;
+
+                    guardarFolio(selector.value);
+
+                    location.href =
+                        'mesas-primera-instancia.html?folio='
+                        + encodeURIComponent(selector.value);
+
+                });
+
+                celda.appendChild(selector);
+
+            }
+
+            throw new Error(
+                'Selecciona un expediente para consultar su mesa.'
+            );
+
+        }
 
         expediente = expedientes.find(item =>
             String(item.folio) === String(folio)
         );
-
 
         if (!expediente) {
             throw new Error(
@@ -180,15 +223,13 @@ const ExpedientesOficialia = (() => {
             );
         }
 
-
         guardarFolio(expediente.folio);
 
-
         return expediente;
+
     }
 
-
-    function activarMenu(seccion) {
+function activarMenu(seccion) {
 
 
         document.querySelectorAll('.ofi-nav a').forEach(link => {
@@ -261,14 +302,14 @@ const ExpedientesOficialia = (() => {
 
         texto(
             'titulo-expediente',
-            expediente.folio + ' / '
+            (expediente.numeroExpediente || expediente.folio) + ' / '
             + (expediente.materia || 'Sin materia')
         );
 
 
         llenar(
             'juzgado',
-            sesion.nombreJuzgado || 'No disponible'
+            expediente.juzgado || sesion.nombreJuzgado || 'No disponible'
         );
 
 
@@ -286,7 +327,7 @@ const ExpedientesOficialia = (() => {
 
         llenar(
             'fecha',
-            fecha(expediente.fecha)
+            fecha(expediente.fechaRadicacion || expediente.fecha)
         );
     }
 
@@ -381,63 +422,72 @@ const ExpedientesOficialia = (() => {
     }
 
 
-    function mostrarMesas() {
-
+    async function mostrarMesas() {
 
         llenar('materia', expediente.materia);
 
-
         llenar(
             'juzgado',
-            sesion.nombreJuzgado || ''
+            expediente.juzgado || sesion.nombreJuzgado || ''
         );
-
 
         const tabla = elemento('tabla-mesas');
 
-
         tabla.replaceChildren();
 
+        const datos = await consultar(
+            API + '?accion=mesas&idMateria='
+            + encodeURIComponent(expediente.idMateria)
+        );
 
-        if (expediente.mesa && expediente.idMesa) {
+        const mesas = datos.mesas || [];
 
-
-            const fila = tabla.insertRow();
-
-
-            [
-                expediente.mesa,
-                expediente.materia,
-                'No verificado',
-                'Asignada'
-            ].forEach(valor => {
-                fila.insertCell().textContent = valor;
-            });
-
-
-            mensaje(
-                'El expediente ya tiene una Mesa registrada.'
-            );
-
-
-        } else {
-
+        if (!mesas.length) {
 
             const fila = tabla.insertRow();
             const celda = fila.insertCell();
 
-
             celda.colSpan = 4;
-            celda.textContent =
-                'Pendiente de consultar las Mesas compatibles desde Oracle.';
+            celda.textContent = 'No existen mesas compatibles disponibles.';
+
         }
 
+        mesas.forEach(mesa => {
 
-        elemento('btn-asignar').disabled = true;
+            const fila = tabla.insertRow();
+
+            const asignada =
+                Number(mesa.idMesa) === Number(expediente.idMesa);
+
+            [
+                mesa.nombreMesa || mesa.nombre,
+                expediente.materia,
+                mesa.cargaActual ?? 'No disponible',
+                asignada ? 'Asignada' : mesa.estado
+            ].forEach(valor => {
+
+                fila.insertCell().textContent = valor ?? '';
+
+            });
+
+        });
+
+        mensaje(
+            expediente.idMesa
+                ? 'Mesa asignada: ' + expediente.mesa
+                : 'El expediente no tiene una mesa asignada.'
+        );
+
+        const boton = elemento('btn-asignar');
+
+        if (boton) {
+            boton.disabled = true;
+            boton.removeAttribute('data-requiere-expediente');
+        }
+
     }
 
-
-    function mostrarSolicitud() {
+function mostrarSolicitud() {
 
 
         llenar('expediente', expediente.folio);
@@ -520,7 +570,7 @@ const ExpedientesOficialia = (() => {
 
 
                 case 'mesas':
-                    mostrarMesas();
+                    await mostrarMesas();
                     break;
 
 

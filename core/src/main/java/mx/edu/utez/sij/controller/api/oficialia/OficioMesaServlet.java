@@ -427,6 +427,28 @@ public class OficioMesaServlet extends HttpServlet {
 
             validarPartes(partesJson, idMateria);
 
+            if ("registrar-improcedente".equals(accion)) {
+
+                Map<String, Object> improcedente =
+                        dao.registrarImprocedente(
+                                idMateria,
+                                idJuzgado,
+                                idUsuario,
+                                direccion.trim(),
+                                descripcion.trim(),
+                                partesJson,
+                                req.getParameter("motivo")
+                        );
+
+                mx.edu.utez.sij.core.util.JsonResponseUtil.sendJson(
+                        resp,
+                        HttpServletResponse.SC_CREATED,
+                        improcedente
+                );
+
+                return;
+            }
+
             Map<String, Object> resultado =
                     dao.registrarOficio(
                             idMateria,

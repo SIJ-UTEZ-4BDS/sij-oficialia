@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>SIJ Morelos | Vista previa del acuse</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="../../assets/css/oficialia-ui.css">
+    <link rel="stylesheet" href="../../assets/css/registro-final.css">
+
+    <style>
+        .acuse-card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 32px;
+        }
+
+        .acuse-institucion {
+            font-size: 18px;
+            color: #5D5E5F;
+            font-weight: 600;
+            margin: 0 0 12px;
+        }
+
+        .acuse-subtitulo {
+            font-size: 14px;
+            color: #64746C;
+            margin-bottom: 24px;
+        }
+
+        .acuse-campos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 24px;
+        }
+
+        .acuse-campo label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .acuse-campo input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #DDE4DF;
+            border-radius: 4px;
+            background: #FFFFFF;
+            color: #64746C;
+            font: inherit;
+        }
+
+        .acuse-firmas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 35px;
+            max-width: 650px;
+            margin-top: 55px;
+        }
+
+        .acuse-firma {
+            border-top: 1px solid #858585;
+            padding-top: 10px;
+            color: #64746C;
+            font-size: 13px;
+        }
+
+        .acuse-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 25px;
+        }
+
+        .acuse-mensaje {
+            color: #64746C;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 700px) {
+            .acuse-campos {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page">
+
+<div class="ofi-shell">
+
+    <div id="ofi-sidebar-contenedor"></div>
+
+    <div class="ofi-main">
+
+        <div id="ofi-topbar-contenedor"></div>
+
+        <main class="ofi-content">
+
+            <div class="ofi-container">
+
+                <p class="ofi-eyebrow">
+                    SIJ MORELOS / OFICIALÍA DE PARTES
+                </p>
+
+                <h1 class="ofi-title">
+                    Vista previa del acuse
+                </h1>
+
+                <p class="ofi-subtitle">
+                    Formato de recepción listo para impresión individual
+                </p>
+
+                <section class="acuse-card">
+
+                    <h2 class="acuse-institucion">
+                        PODER JUDICIAL DEL ESTADO DE MORELOS
+                    </h2>
+
+                    <p class="acuse-subtitulo">
+                        OFICIALÍA DE PARTES /
+                        COMPROBANTE DE RECEPCIÓN
+                    </p>
+
+                    <div class="acuse-campos">
+
+                        <div class="acuse-campo">
+
+                            <label for="folio">Folio</label>
+
+                            <input id="folio" readonly>
+
+                        </div>
+
+                        <div class="acuse-campo">
+
+                            <label for="expediente">
+                                Expediente
+                            </label>
+
+                            <input id="expediente" readonly>
+
+                        </div>
+
+                        <div class="acuse-campo">
+
+                            <label for="fecha">Fecha</label>
+
+                            <input id="fecha" readonly>
+
+                        </div>
+
+                        <div class="acuse-campo">
+
+                            <label for="juzgado">Juzgado</label>
+
+                            <input id="juzgado" readonly>
+
+                        </div>
+
+                    </div>
+
+                    <div class="acuse-firmas">
+
+                        <div class="acuse-firma">
+                            Sello de recepción
+                        </div>
+
+                        <div class="acuse-firma">
+                            Firma de recibido
+                        </div>
+
+                    </div>
+
+                    <p id="mensaje"
+                       class="acuse-mensaje"
+                       role="status"></p>
+
+                    <div class="acuse-actions">
+
+                        <a id="btn-regresar" href="bandeja-expedientes.html"
+                           class="ofi-button">
+
+                            Regresar al acuse
+
+                        </a>
+
+                        <button type="button"
+                                id="btn-expediente"
+                                class="ofi-button ofi-button-primary"
+                                disabled>
+
+                            Ver expediente
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+<script src="../../assets/js/oficialia/registro-final.js"></script>
+
+<script>
+    let expediente = null;
+    const btn = document.getElementById('btn-expediente');
+    async function iniciarPantalla() {
+        try {
+            if (!await FlujoOficialia.iniciar()) return;
+            RegistroFinal.activarExpedientes();
+            expediente = await RegistroFinal.recuperarConfirmado();
+            const e = expediente;
+            RegistroFinal.llenar('folio', e.folioRecepcion);
+            RegistroFinal.llenar('expediente', e.numeroExpediente);
+            RegistroFinal.llenar('fecha', e.fechaRecepcion || e.fecha);
+            RegistroFinal.llenar('juzgado', e.juzgado);
+            document.getElementById('btn-regresar').href = RegistroFinal.enlace('papeleta-recepcion.html', e);
+            btn.disabled = false;
+            if (!e.folioRecepcion || !e.numeroExpediente) throw new Error('El servidor no confirmó ambos identificadores.');
+        } catch (error) { document.getElementById('mensaje').textContent = error.message; }
+    }
+    btn.onclick = () => { if (expediente) location.href = RegistroFinal.enlace('detalle-expediente.html', expediente); };
+    iniciarPantalla();
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        const campo = document.getElementById('fecha');
+
+        if (!campo) return;
+
+        function formatearFecha() {
+
+            const fecha = campo.value.match(
+                /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/
+            );
+
+            if (fecha) {
+
+                campo.value =
+                    fecha[3] + '/' +
+                    fecha[2] + '/' +
+                    fecha[1] + ' - ' +
+                    fecha[4] + ':' +
+                    fecha[5];
+
+            }
+        }
+
+        const observador = new MutationObserver(formatearFecha);
+
+        observador.observe(campo, {
+            attributes: true,
+            attributeFilter: ['value']
+        });
+
+        formatearFecha();
+
+    });
+</script>
+</body>
+</html>
+

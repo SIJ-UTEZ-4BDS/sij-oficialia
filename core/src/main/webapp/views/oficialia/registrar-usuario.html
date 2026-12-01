@@ -54,6 +54,82 @@
 
 
                     <form id="form-admin">
+<style>
+    .ofi-user-extra {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+        margin-bottom: 24px;
+    }
+
+    .ofi-user-extra label {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .ofi-user-extra input {
+        width: 100%;
+        height: 44px;
+        padding: 12px 14px;
+        border: 1px solid #DDE4DF;
+        border-radius: 4px;
+        background: #FFFFFF;
+        color: #5D5E5F;
+        font-family: inherit;
+        font-size: 13px;
+        box-sizing: border-box;
+    }
+
+    .ofi-user-extra input:focus {
+        outline: none;
+        border-color: #4A5D45;
+    }
+
+    @media (max-width: 700px) {
+        .ofi-user-extra {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="ofi-user-extra">
+
+    <label>
+        Teléfono
+        <input id="telefono" name="telefono"
+               type="tel" maxlength="10"
+               pattern="[0-9]{10}"
+               placeholder="7770000000" required>
+    </label>
+
+    <label>
+        Cargo
+        <input id="cargo" name="cargo"
+               placeholder="Cargo institucional" maxlength="400">
+    </label>
+
+    <label>
+        Contraseña temporal
+        <input id="password" name="password"
+               type="password" minlength="8"
+               maxlength="72"
+               placeholder="Mínimo 8 caracteres"
+               autocomplete="new-password" required>
+    </label>
+
+    <label>
+        Confirmar contraseña
+        <input id="confirmar-password"
+               type="password" minlength="8"
+               placeholder="Repetir contraseña"
+               autocomplete="new-password" required>
+    </label>
+
+</div>
+
 
 
                         <div class="adm-grid">

@@ -146,46 +146,142 @@
 
     });
 
-    formulario.addEventListener('submit', evento => {
+    let enviando = false;
+    let registrado = false;
+
+    formulario.addEventListener('submit', async evento => {
 
         evento.preventDefault();
 
-        if (!demanda) return;
+        if (!demanda || enviando || registrado) return;
 
         const texto = motivo.value.trim();
 
         motivo.setCustomValidity(
-
-            texto
+            texto.length >= 10 && texto.length <= 4000
                 ? ''
-                : 'El motivo de improcedencia es obligatorio.'
-
+                : 'Escribe un motivo de entre 10 y 4000 caracteres.'
         );
 
         if (!formulario.reportValidity()) return;
 
-        if (!confirm(
-            '¿Confirmas que la solicitud no procede?'
-        )) return;
+        const anterior = RegistroFinal.leer(
+            'oficialia_improcedencia_borrador'
+        );
 
-        RegistroFinal.guardar(
-            'oficialia_improcedencia_borrador',
-            {
-                firma: RegistroFinal.firma(demanda),
-                motivo: texto
+        if (anterior?.folio &&
+            anterior.firma === RegistroFinal.firma(demanda)) {
+
+            RegistroFinal.mensaje(
+                'Esta solicitud ya tiene el folio: ' + anterior.folio,
+                'info'
+            );
+
+            btnGuardar.disabled = true;
+            return;
+        }
+
+        const datos = RegistroFinal.leer(
+            'oficialia_datos_improcedencia'
+        );
+
+        if (!datos ||
+            datos.firma !== RegistroFinal.firma(demanda)) {
+
+            RegistroFinal.mensaje(
+                'Regresa al dictamen para confirmar los datos.'
+            );
+
+            return;
+        }
+
+        if (!confirm('¿Confirmas que la solicitud no procede?')) return;
+
+        enviando = true;
+        btnGuardar.disabled = true;
+        btnGuardar.textContent = 'Guardando...';
+
+        try {
+
+            const parametros = new URLSearchParams();
+
+            parametros.set('accion', 'registrar-improcedente');
+            parametros.set('idMateria', datos.idMateria);
+            parametros.set('direccion', datos.direccion);
+            parametros.set('descripcion', datos.descripcion);
+            parametros.set('motivo', texto);
+
+            datos.partes.dictamen = 'IMPROCEDENTE';
+
+            parametros.set(
+                'partesJson',
+                JSON.stringify(datos.partes)
+            );
+
+            const respuesta = await fetch(
+                '../../api/oficialia/mesas-oficio',
+                {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type':
+                            'application/x-www-form-urlencoded; charset=UTF-8'
+                    },
+                    body: parametros.toString()
+                }
+            );
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok || !resultado.ok) {
+                throw new Error(
+                    resultado.mensaje || 'No se pudo registrar.'
+                );
             }
-        );
 
-        RegistroFinal.mensaje(
-            'Motivo conservado en el borrador. ' +
-            'El registro definitivo y la auditoría ' +
-            'todavía no se han guardado en MySQL.',
-            'info'
-        );
+            registrado = true;
+
+            if (!resultado.folio) {
+                throw new Error(
+                    'Consulta el historial antes de volver a registrar.'
+                );
+            }
+
+            RegistroFinal.guardar(
+                'oficialia_improcedencia_borrador',
+                {
+                    ...resultado,
+                    firma: RegistroFinal.firma(demanda),
+                    motivo: texto
+                }
+            );
+
+            RegistroFinal.mensaje(
+                'Solicitud improcedente registrada correctamente. ' +
+                'Folio: ' + resultado.folio +
+                '. No se genero expediente ni se asigno mesa.',
+                'info'
+            );
+
+            motivo.readOnly = true;
+
+        } catch (error) {
+
+            RegistroFinal.mensaje(error.message);
+
+        } finally {
+
+            enviando = false;
+            btnGuardar.disabled = registrado;
+            btnGuardar.textContent = registrado
+                ? 'Solicitud registrada'
+                : 'Guardar registro';
+
+        }
 
     });
 
-    async function iniciarPantalla() {
+async function iniciarPantalla() {
 
         try {
 

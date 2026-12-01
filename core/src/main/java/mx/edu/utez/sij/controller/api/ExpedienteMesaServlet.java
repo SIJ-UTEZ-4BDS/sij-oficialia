@@ -1,3 +1,4 @@
+
 package mx.edu.utez.sij.controller.api;
 
 import jakarta.servlet.annotation.WebServlet;
@@ -5,283 +6,837 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import mx.edu.utez.sij.core.config.ConexionMySQL;
+
 import mx.edu.utez.sij.core.util.JsonResponseUtil;
+import mx.edu.utez.sij.dao.oficialia.OficioMesaDAO;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonParseException;
 
 import java.io.IOException;
-import java.sql.*;
-import java.time.Year;
-import java.util.*;
-import java.util.concurrent.ThreadLocalRandom;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @WebServlet("/api/expedientes")
 public class ExpedienteMesaServlet extends HttpServlet {
 
+    // =====================================================
+    // VALIDAR ACCESO AL MODULO
+    // =====================================================
+
     private boolean tieneAccesoOficialia(String rol) {
+
         return "SUPER_ADMIN".equals(rol)
-                || (rol != null && rol.endsWith("_OFICIALIA"));
+
+                || "ADMIN_OFICIALIA".equals(rol)
+
+                || "OPERADOR_OFICIALIA".equals(rol);
     }
 
-    private Integer obtenerIdJuzgado(HttpSession session, String rol) {
+    private boolean esAdministrador(String rol) {
+
+        return "SUPER_ADMIN".equals(rol)
+
+                || "ADMIN_OFICIALIA".equals(rol);
+    }
+
+    // =====================================================
+    // OBTENER JUZGADO DE LA SESION
+    // =====================================================
+
+    private Integer obtenerIdJuzgado(
+            HttpSession session,
+            String rol
+    ) {
+
         Object valor = session.getAttribute("idJuzgado");
-        if (valor instanceof Number numero && numero.intValue() > 0) {
+
+        if (valor instanceof Number numero
+                && numero.intValue() > 0) {
+
             return numero.intValue();
         }
-        if ("SUPER_ADMIN".equals(rol)) {
-            return 1;
+
+        if (valor instanceof String texto) {
+
+            try {
+
+                int idJuzgado = Integer.parseInt(texto);
+
+                if (idJuzgado > 0) {
+
+                    return idJuzgado;
+                }
+
+            } catch (NumberFormatException ignored) {
+            }
         }
+
         return null;
     }
 
-    private void ensureTablesExist(Connection conn) throws SQLException {
-        try (Statement st = conn.createStatement()) {
-            st.execute("""
-                CREATE TABLE IF NOT EXISTS oficialia_mesas (
-                    id_mesa INT AUTO_INCREMENT PRIMARY KEY,
-                    clave_mesa VARCHAR(20) NOT NULL UNIQUE,
-                    nombre_mesa VARCHAR(100) NOT NULL,
-                    id_materia INT NOT NULL,
-                    id_juzgado INT NOT NULL,
-                    carga_actual INT NOT NULL DEFAULT 0,
-                    activo TINYINT(1) NOT NULL DEFAULT 1
-                )
-            """);
+    private Integer obtenerIdUsuario(
+            HttpSession session
+    ) {
 
-            st.execute("""
-                CREATE TABLE IF NOT EXISTS oficialia_expedientes (
-                    id_expediente INT AUTO_INCREMENT PRIMARY KEY,
-                    numero_expediente VARCHAR(40) NOT NULL UNIQUE,
-                    id_materia INT NOT NULL,
-                    id_juzgado INT NOT NULL,
-                    id_mesa INT NOT NULL,
-                    partes_resumen VARCHAR(255) NOT NULL,
-                    tipo_parte VARCHAR(60) NOT NULL,
-                    estatus VARCHAR(40) NOT NULL DEFAULT 'RADICADO',
-                    fecha_registro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-                )
-            """);
+        Object valor =
+                session.getAttribute("idUsuario");
 
-            st.execute("""
-                INSERT IGNORE INTO oficialia_mesas (id_mesa, clave_mesa, nombre_mesa, id_materia, id_juzgado, carga_actual) VALUES
-                (1, 'M-FAM-01', 'Mesa Primera Familiar', 1, 1, 1),
-                (2, 'M-FAM-02', 'Mesa Segunda Familiar', 1, 1, 0),
-                (3, 'M-VIO-01', 'Mesa Violencia Familiar', 2, 2, 0),
-                (4, 'M-CIV-01', 'Mesa Primera Civil', 3, 1, 0),
-                (5, 'M-PEN-01', 'Mesa Primera Penal', 4, 1, 0)
-            """);
+        if (valor instanceof Number numero
+                && numero.intValue() > 0) {
+
+            return numero.intValue();
         }
+
+        if (valor instanceof String texto) {
+
+            try {
+
+                int idUsuario = Integer.parseInt(texto);
+
+                if (idUsuario > 0) {
+
+                    return idUsuario;
+                }
+
+            } catch (NumberFormatException ignored) {
+            }
+        }
+
+        return null;
     }
 
+    // =====================================================
+    // CONSULTAR MATERIAS, MESAS Y EXPEDIENTES
+    // =====================================================
+
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        HttpSession session = req.getSession(false);
-        if (session == null || session.getAttribute("idUsuario") == null) {
-            JsonResponseUtil.sendMessage(resp, HttpServletResponse.SC_UNAUTHORIZED, false, "Sesión no activa");
+    protected void doGet(
+            HttpServletRequest req,
+            HttpServletResponse resp
+    ) throws IOException {
+
+        HttpSession session =
+                req.getSession(false);
+
+        if (session == null
+                || obtenerIdUsuario(session) == null) {
+
+            JsonResponseUtil.sendMessage(
+                    resp,
+                    HttpServletResponse.SC_UNAUTHORIZED,
+                    false,
+                    "Sesion no activa."
+            );
+
             return;
         }
 
-        String rol = (String) session.getAttribute("rol");
+        String rol =
+                (String) session.getAttribute("rol");
+
         if (!tieneAccesoOficialia(rol)) {
-            JsonResponseUtil.sendMessage(resp, HttpServletResponse.SC_FORBIDDEN, false,
-                    "No tiene acceso al módulo de Oficialía.");
+
+            JsonResponseUtil.sendMessage(
+                    resp,
+                    HttpServletResponse.SC_FORBIDDEN,
+                    false,
+                    "No tiene acceso al modulo de Oficialia."
+            );
+
             return;
         }
-        Integer idJuzgadoSesion = obtenerIdJuzgado(session, rol);
-        if (idJuzgadoSesion == null) {
-            JsonResponseUtil.sendMessage(resp, HttpServletResponse.SC_FORBIDDEN, false,
-                    "Su cuenta no tiene un juzgado asignado.");
+
+        Integer idJuzgado =
+                obtenerIdJuzgado(session, rol);
+
+        if (idJuzgado == null) {
+
+            JsonResponseUtil.sendMessage(
+                    resp,
+                    HttpServletResponse.SC_FORBIDDEN,
+                    false,
+                    "Su cuenta no tiene un juzgado asignado."
+            );
+
             return;
         }
-        int idJuzgado = idJuzgadoSesion;
-        String idMateriaParam = req.getParameter("idMateria");
 
-        try (Connection conn = ConexionMySQL.getConnection()) {
-            ensureTablesExist(conn);
+        String idMateriaParam =
+                req.getParameter("idMateria");
 
-            // Si envía la materia como parámetro, devuelve las mesas disponibles y la asignada automáticamente
-            if (idMateriaParam != null && !idMateriaParam.isBlank()) {
+        try {
+
+            OficioMesaDAO dao =
+                    new OficioMesaDAO();
+
+            // =============================================
+            // CONSULTAR MESAS POR MATERIA
+            // =============================================
+
+            if (idMateriaParam != null
+                    && !idMateriaParam.isBlank()) {
+
                 int idMateria;
+
                 try {
-                    idMateria = Integer.parseInt(idMateriaParam);
+
+                    idMateria =
+                            Integer.parseInt(
+                                    idMateriaParam
+                            );
+
                 } catch (NumberFormatException e) {
-                    JsonResponseUtil.sendMessage(resp, HttpServletResponse.SC_BAD_REQUEST, false,
-                            "La materia seleccionada no es válida.");
-                    return;
-                }
-                if (idMateria <= 0) {
-                    JsonResponseUtil.sendMessage(resp, HttpServletResponse.SC_BAD_REQUEST, false,
-                            "La materia seleccionada no es válida.");
+
+                    JsonResponseUtil.sendMessage(
+                            resp,
+                            HttpServletResponse.SC_BAD_REQUEST,
+                            false,
+                            "La materia seleccionada no es valida."
+                    );
+
                     return;
                 }
 
-                List<Map<String, Object>> mesas = new ArrayList<>();
-                String sqlM = "SELECT id_mesa, clave_mesa, nombre_mesa, carga_actual FROM oficialia_mesas " +
-                        "WHERE id_materia = ? AND id_juzgado = ? AND activo = 1 ORDER BY carga_actual ASC, id_mesa ASC";
-                try (PreparedStatement ps = conn.prepareStatement(sqlM)) {
-                    ps.setInt(1, idMateria);
-                    ps.setInt(2, idJuzgado);
-                    try (ResultSet rs = ps.executeQuery()) {
-                        while (rs.next()) {
-                            mesas.add(Map.of(
-                                    "idMesa", rs.getInt("id_mesa"),
-                                    "claveMesa", rs.getString("clave_mesa"),
-                                    "nombreMesa", rs.getString("nombre_mesa"),
-                                    "cargaActual", rs.getInt("carga_actual")
-                            ));
-                        }
-                    }
+                if (idMateria <= 0) {
+
+                    JsonResponseUtil.sendMessage(
+                            resp,
+                            HttpServletResponse.SC_BAD_REQUEST,
+                            false,
+                            "La materia seleccionada no es valida."
+                    );
+
+                    return;
                 }
-                Map<String, Object> response = new HashMap<>();
+
+                List<Map<String, Object>> mesas =
+                        dao.consultarMesas(
+                                idJuzgado,
+                                idMateria
+                        );
+
+                List<Map<String, Object>> mesasRespuesta =
+                        new ArrayList<>();
+
+                for (Map<String, Object> mesa : mesas) {
+
+                    Map<String, Object> datos =
+                            new HashMap<>(mesa);
+
+                    datos.put(
+                            "claveMesa",
+                            ""
+                    );
+
+                    datos.put(
+                            "nombreMesa",
+                            mesa.get("nombreMesa")
+                    );
+
+                    datos.put(
+                            "cargaActual",
+                            mesa.get("cargaActual")
+                    );
+
+                    mesasRespuesta.add(datos);
+                }
+
+                Map<String, Object> response =
+                        new HashMap<>();
+
                 response.put("ok", true);
-                response.put("mesas", mesas);
-                response.put("mesaAutomatica", mesas.isEmpty() ? null : mesas.get(0));
-                JsonResponseUtil.sendJson(resp, HttpServletResponse.SC_OK, response);
+
+                response.put(
+                        "mesas",
+                        mesasRespuesta
+                );
+
+                response.put(
+                        "mesaAutomatica",
+                        mesasRespuesta.isEmpty()
+                                ? null
+                                : mesasRespuesta.get(0)
+                );
+
+                JsonResponseUtil.sendJson(
+                        resp,
+                        HttpServletResponse.SC_OK,
+                        response
+                );
+
                 return;
             }
 
-            // Cargar catálogo de materias y expedientes exclusivos del juzgado del usuario
-            List<Map<String, Object>> materias = new ArrayList<>();
-            try (Statement st = conn.createStatement();
-                 ResultSet rs = st.executeQuery("SELECT id_materia, nombre_materia FROM materias WHERE activo = 1 ORDER BY id_materia")) {
-                while (rs.next()) {
-                    materias.add(Map.of("idMateria", rs.getInt("id_materia"), "nombreMateria", rs.getString("nombre_materia")));
-                }
-            }
+            // =============================================
+            // CONSULTAR CATALOGO DE MATERIAS
+            // =============================================
 
-            Map<String, Object> response = new HashMap<>();
+            List<Map<String, Object>> materias =
+                    dao.consultarMaterias();
+
+            Map<String, Object> response =
+                    new HashMap<>();
+
             response.put("ok", true);
-            response.put("materias", materias);
 
-            if ("ADMIN_OFICIALIA".equals(rol) || "SUPER_ADMIN".equals(rol)) {
-                List<Map<String, Object>> expedientes = new ArrayList<>();
-                String sqlExp = "SELECT e.id_expediente, e.numero_expediente, m.nombre_materia, " +
-                        "CONCAT(me.clave_mesa, ' - ', me.nombre_mesa) AS mesa, " +
-                        "e.partes_resumen, e.tipo_parte, e.estatus " +
-                        "FROM oficialia_expedientes e " +
-                        "JOIN materias m ON e.id_materia = m.id_materia " +
-                        "JOIN oficialia_mesas me ON e.id_mesa = me.id_mesa " +
-                        "WHERE e.id_juzgado = ? ORDER BY e.id_expediente DESC";
-                try (PreparedStatement ps = conn.prepareStatement(sqlExp)) {
-                    ps.setInt(1, idJuzgado);
-                    try (ResultSet rs = ps.executeQuery()) {
-                        while (rs.next()) {
-                            expedientes.add(Map.of(
-                                    "idExpediente", rs.getInt("id_expediente"),
-                                    "numeroExpediente", rs.getString("numero_expediente"),
-                                    "materia", rs.getString("nombre_materia"),
-                                    "mesa", rs.getString("mesa"),
-                                    "partes", rs.getString("partes_resumen"),
-                                    "tipoParte", rs.getString("tipo_parte"),
-                                    "estatus", rs.getString("estatus")
-                            ));
-                        }
+            response.put(
+                    "materias",
+                    materias
+            );
+
+            // =============================================
+            // CONSULTAR EXPEDIENTES DEL JUZGADO
+            // =============================================
+
+            if (esAdministrador(rol)) {
+
+                List<Map<String, Object>> expedientes =
+                        dao.consultarExpedientes(
+                                idJuzgado,
+                                false,
+                                false
+                        );
+
+                List<Map<String, Object>> resultado =
+                        new ArrayList<>();
+
+                for (Map<String, Object> expediente
+                        : expedientes) {
+
+                    if (expediente.get("idExpediente")
+                            == null) {
+
+                        continue;
                     }
+
+                    Map<String, Object> fila =
+                            new HashMap<>(expediente);
+
+                    String partesJson =
+                            expediente.get("partesJson")
+                                    == null
+
+                                    ? ""
+
+                                    : String.valueOf(
+                                    expediente.get(
+                                            "partesJson"
+                                    )
+                            );
+
+                    fila.put(
+                            "partes",
+                            obtenerResumenPartes(
+                                    partesJson
+                            )
+                    );
+
+                    fila.put(
+                            "tipoParte",
+                            obtenerTipoParte(
+                                    partesJson
+                            )
+                    );
+
+                    resultado.add(fila);
                 }
-                response.put("expedientes", expedientes);
+
+                response.put(
+                        "expedientes",
+                        resultado
+                );
             }
 
-            JsonResponseUtil.sendJson(resp, HttpServletResponse.SC_OK, response);
-        } catch (Exception e) {
-            JsonResponseUtil.sendMessage(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, false,
-                    "Error al consultar expedientes: " + e.getMessage());
+            JsonResponseUtil.sendJson(
+                    resp,
+                    HttpServletResponse.SC_OK,
+                    response
+            );
+
+        } catch (SQLException e) {
+
+            log(
+                    "Error al consultar expedientes en Oracle.",
+                    e
+            );
+
+            JsonResponseUtil.sendMessage(
+                    resp,
+                    HttpServletResponse
+                            .SC_INTERNAL_SERVER_ERROR,
+                    false,
+                    "No fue posible consultar los expedientes."
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            JsonResponseUtil.sendMessage(
+                    resp,
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    false,
+                    e.getMessage()
+            );
         }
     }
 
+    // =====================================================
+    // REGISTRAR EXPEDIENTE
+    // =====================================================
+
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        HttpSession session = req.getSession(false);
-        if (session == null || session.getAttribute("idUsuario") == null) {
-            JsonResponseUtil.sendMessage(resp, HttpServletResponse.SC_UNAUTHORIZED, false, "Sesión no activa");
+    protected void doPost(
+            HttpServletRequest req,
+            HttpServletResponse resp
+    ) throws IOException {
+
+        req.setCharacterEncoding("UTF-8");
+
+        HttpSession session =
+                req.getSession(false);
+
+        if (session == null
+                || obtenerIdUsuario(session) == null) {
+
+            JsonResponseUtil.sendMessage(
+                    resp,
+                    HttpServletResponse.SC_UNAUTHORIZED,
+                    false,
+                    "Sesion no activa."
+            );
+
             return;
         }
 
-        String rol = (String) session.getAttribute("rol");
+        String rol =
+                (String) session.getAttribute("rol");
+
         if (!tieneAccesoOficialia(rol)) {
-            JsonResponseUtil.sendMessage(resp, HttpServletResponse.SC_FORBIDDEN, false,
-                    "No tiene acceso al módulo de Oficialía.");
+
+            JsonResponseUtil.sendMessage(
+                    resp,
+                    HttpServletResponse.SC_FORBIDDEN,
+                    false,
+                    "No tiene acceso al modulo de Oficialia."
+            );
+
             return;
         }
-        Integer idJuzgadoSesion = obtenerIdJuzgado(session, rol);
-        if (idJuzgadoSesion == null) {
-            JsonResponseUtil.sendMessage(resp, HttpServletResponse.SC_FORBIDDEN, false,
-                    "Su cuenta no tiene un juzgado asignado.");
+
+        Integer idJuzgado =
+                obtenerIdJuzgado(session, rol);
+
+        Integer idUsuario =
+                obtenerIdUsuario(session);
+
+        if (idJuzgado == null) {
+
+            JsonResponseUtil.sendMessage(
+                    resp,
+                    HttpServletResponse.SC_FORBIDDEN,
+                    false,
+                    "Su cuenta no tiene un juzgado asignado."
+            );
+
             return;
         }
-        int idJuzgado = idJuzgadoSesion;
 
-        String idMateriaStr = req.getParameter("idMateria");
-        String partes = req.getParameter("partesResumen");
-        String tipoParte = req.getParameter("tipoParte");
+        String idMateriaStr =
+                req.getParameter("idMateria");
 
-        if (idMateriaStr == null || partes == null || partes.isBlank() || tipoParte == null || tipoParte.isBlank()) {
-            JsonResponseUtil.sendMessage(resp, HttpServletResponse.SC_BAD_REQUEST, false,
-                    "Materia, nombre de la parte y carácter son obligatorios.");
+        String direccion =
+                req.getParameter("direccion");
+
+        String descripcion =
+                req.getParameter("descripcion");
+
+        String partesJson =
+                req.getParameter("partesJson");
+
+        String nombrePromoventeBusqueda =
+                req.getParameter(
+                        "nombrePromoventeBusqueda"
+                );
+
+        String curpRfcPromoventeBusqueda =
+                req.getParameter(
+                        "curpRfcPromoventeBusqueda"
+                );
+
+        String aceptarDuplicidadParam =
+                req.getParameter(
+                        "aceptarDuplicidad"
+                );
+
+        boolean aceptarDuplicidad =
+                "true".equalsIgnoreCase(
+                        aceptarDuplicidadParam
+                )
+
+                        || "1".equals(
+                        aceptarDuplicidadParam
+                );
+
+        // El expediente debe contener los datos
+        // completos del registro de Oficialia.
+
+        if (idMateriaStr == null
+                || idMateriaStr.isBlank()
+
+                || direccion == null
+                || direccion.isBlank()
+
+                || descripcion == null
+                || descripcion.isBlank()
+
+                || partesJson == null
+                || partesJson.isBlank()) {
+
+            JsonResponseUtil.sendMessage(
+                    resp,
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    false,
+                    "Complete la captura de la demanda antes "
+                            + "de generar el expediente."
+            );
+
             return;
         }
 
         int idMateria;
+
         try {
-            idMateria = Integer.parseInt(idMateriaStr);
+
+            idMateria =
+                    Integer.parseInt(idMateriaStr);
+
         } catch (NumberFormatException e) {
-            JsonResponseUtil.sendMessage(resp, HttpServletResponse.SC_BAD_REQUEST, false,
-                    "La materia seleccionada no es válida.");
+
+            JsonResponseUtil.sendMessage(
+                    resp,
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    false,
+                    "La materia seleccionada no es valida."
+            );
+
             return;
         }
+
         if (idMateria <= 0) {
-            JsonResponseUtil.sendMessage(resp, HttpServletResponse.SC_BAD_REQUEST, false,
-                    "La materia seleccionada no es válida.");
+
+            JsonResponseUtil.sendMessage(
+                    resp,
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    false,
+                    "La materia seleccionada no es valida."
+            );
+
             return;
         }
 
-        try (Connection conn = ConexionMySQL.getConnection()) {
-            ensureTablesExist(conn);
+        try {
 
-            int idMesa = 1;
-            String descMesa = "M-GEN-01";
-            String sqlMesa = "SELECT id_mesa, clave_mesa, nombre_mesa FROM oficialia_mesas " +
-                    "WHERE id_materia = ? AND id_juzgado = ? AND activo = 1 ORDER BY carga_actual ASC, id_mesa ASC LIMIT 1";
-            try (PreparedStatement ps = conn.prepareStatement(sqlMesa)) {
-                ps.setInt(1, idMateria);
-                ps.setInt(2, idJuzgado);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        idMesa = rs.getInt("id_mesa");
-                        descMesa = rs.getString("clave_mesa") + " - " + rs.getString("nombre_mesa");
-                    } else {
-                        JsonResponseUtil.sendMessage(resp, HttpServletResponse.SC_CONFLICT, false,
-                                "No hay mesas disponibles para esta materia en su juzgado.");
-                        return;
-                    }
-                }
-            }
+            OficioMesaDAO dao =
+                    new OficioMesaDAO();
 
-            String folio = "EXP-J0" + idJuzgado + "-" + Year.now().getValue() + "-" + ThreadLocalRandom.current().nextInt(1000, 9999);
+            Map<String, Object> resultado =
+                    dao.registrarOficio(
+                            idMateria,
+                            idJuzgado,
+                            idUsuario,
+                            direccion,
+                            descripcion,
+                            partesJson,
+                            nombrePromoventeBusqueda,
+                            curpRfcPromoventeBusqueda,
+                            aceptarDuplicidad
+                    );
 
-            String sqlIns = "INSERT INTO oficialia_expedientes (numero_expediente, id_materia, id_juzgado, id_mesa, partes_resumen, tipo_parte, estatus) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, 'RADICADO')";
-            try (PreparedStatement ps = conn.prepareStatement(sqlIns)) {
-                ps.setString(1, folio);
-                ps.setInt(2, idMateria);
-                ps.setInt(3, idJuzgado);
-                ps.setInt(4, idMesa);
-                ps.setString(5, partes.trim());
-                ps.setString(6, tipoParte.trim());
-                ps.executeUpdate();
-            }
+            JsonResponseUtil.sendJson(
+                    resp,
+                    HttpServletResponse.SC_CREATED,
+                    resultado
+            );
 
-            try (PreparedStatement psU = conn.prepareStatement("UPDATE oficialia_mesas SET carga_actual = carga_actual + 1 WHERE id_mesa = ? AND id_juzgado = ?")) {
-                psU.setInt(1, idMesa);
-                psU.setInt(2, idJuzgado);
-                if (psU.executeUpdate() != 1) {
-                    throw new SQLException("No fue posible actualizar la carga de la mesa.");
-                }
-            }
+        } catch (
+                OficioMesaDAO.CoincidenciasException e
+        ) {
 
-            JsonResponseUtil.sendMessage(resp, HttpServletResponse.SC_CREATED, true,
-                    "Expediente generado: " + folio + " (" + descMesa + ")");
-        } catch (Exception e) {
-            JsonResponseUtil.sendMessage(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, false,
-                    "Error al guardar expediente: " + e.getMessage());
+            Map<String, Object> response =
+                    new HashMap<>();
+
+            response.put("ok", false);
+
+            response.put(
+                    "duplicado",
+                    true
+            );
+
+            response.put(
+                    "mensaje",
+                    e.getMessage()
+            );
+
+            response.put(
+                    "coincidencias",
+                    e.getCoincidencias()
+            );
+
+            JsonResponseUtil.sendJson(
+                    resp,
+                    HttpServletResponse.SC_CONFLICT,
+                    response
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            JsonResponseUtil.sendMessage(
+                    resp,
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    false,
+                    e.getMessage()
+            );
+
+        } catch (SQLException e) {
+
+            log(
+                    "Error al registrar expediente en Oracle.",
+                    e
+            );
+
+            JsonResponseUtil.sendMessage(
+                    resp,
+                    HttpServletResponse
+                            .SC_INTERNAL_SERVER_ERROR,
+                    false,
+                    "No fue posible registrar el expediente."
+            );
         }
+    }
+
+    // =====================================================
+    // OBTENER RESUMEN DE LAS PARTES
+    // =====================================================
+
+    private String obtenerResumenPartes(
+            String partesJson
+    ) {
+
+        JsonObject partes =
+                leerPartes(partesJson);
+
+        if (partes == null) {
+
+            return "";
+        }
+
+        String promovente =
+                obtenerNombreParte(
+                        partes,
+                        "promovente"
+                );
+
+        String demandado =
+                obtenerNombreParte(
+                        partes,
+                        "demandado"
+                );
+
+        boolean denunciaAnonima =
+                partes.has("denunciaAnonima")
+
+                        && partes.get("denunciaAnonima")
+                        .isJsonPrimitive()
+
+                        && partes.get("denunciaAnonima")
+                        .getAsBoolean();
+
+        if (denunciaAnonima) {
+
+            promovente = "Denunciante anonimo";
+        }
+
+        if (promovente.isBlank()
+                && demandado.isBlank()) {
+
+            return "";
+        }
+
+        if (promovente.isBlank()) {
+
+            return demandado;
+        }
+
+        if (demandado.isBlank()) {
+
+            return promovente;
+        }
+
+        return promovente
+                + " / "
+                + demandado;
+    }
+
+    private String obtenerTipoParte(
+            String partesJson
+    ) {
+
+        JsonObject partes =
+                leerPartes(partesJson);
+
+        if (partes == null) {
+
+            return "";
+        }
+
+        String tipoParte =
+                texto(
+                        partes,
+                        "tipoParte"
+                );
+
+        if (!tipoParte.isBlank()) {
+
+            return tipoParte;
+        }
+
+        JsonElement promovente =
+                partes.get("promovente");
+
+        if (promovente != null
+                && promovente.isJsonObject()) {
+
+            JsonObject datos =
+                    promovente.getAsJsonObject();
+
+            String caracter =
+                    texto(
+                            datos,
+                            "caracter"
+                    );
+
+            if (!caracter.isBlank()) {
+
+                return caracter;
+            }
+
+            tipoParte =
+                    texto(
+                            datos,
+                            "tipoParte"
+                    );
+
+            if (!tipoParte.isBlank()) {
+
+                return tipoParte;
+            }
+        }
+
+        boolean tienePromovente =
+                !obtenerNombreParte(
+                        partes,
+                        "promovente"
+                ).isBlank();
+
+        boolean tieneDemandado =
+                !obtenerNombreParte(
+                        partes,
+                        "demandado"
+                ).isBlank();
+
+        if (tienePromovente && tieneDemandado) {
+
+            return "AMBOS";
+        }
+
+        if (tienePromovente) {
+
+            return "DEMANDANTE";
+        }
+
+        if (tieneDemandado) {
+
+            return "DEMANDADO";
+        }
+
+        return "";
+    }
+
+    private String obtenerNombreParte(
+            JsonObject partes,
+            String nombreParte
+    ) {
+
+        JsonElement elemento =
+                partes.get(nombreParte);
+
+        if (elemento == null
+                || !elemento.isJsonObject()) {
+
+            return "";
+        }
+
+        return texto(
+                elemento.getAsJsonObject(),
+                "nombreCompleto"
+        );
+    }
+
+    private JsonObject leerPartes(
+            String partesJson
+    ) {
+
+        if (partesJson == null
+                || partesJson.isBlank()) {
+
+            return null;
+        }
+
+        try {
+
+            JsonElement elemento =
+                    JsonParser.parseString(
+                            partesJson
+                    );
+
+            if (elemento.isJsonObject()) {
+
+                return elemento.getAsJsonObject();
+            }
+
+        } catch (JsonParseException e) {
+
+            log(
+                    "No fue posible interpretar las partes "
+                            + "del expediente.",
+                    e
+            );
+        }
+
+        return null;
+    }
+
+    private String texto(
+            JsonObject objeto,
+            String propiedad
+    ) {
+
+        JsonElement elemento =
+                objeto.get(propiedad);
+
+        if (elemento == null
+                || !elemento.isJsonPrimitive()) {
+
+            return "";
+        }
+
+        return elemento
+                .getAsString()
+                .trim();
     }
 }

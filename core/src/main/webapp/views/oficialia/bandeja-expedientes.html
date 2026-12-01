@@ -228,6 +228,7 @@
 
                 item.numeroExpediente,
                 item.folio,
+                item.folioRecepcion,
                 item.materia,
                 item.estatus,
                 item.mesa
@@ -254,6 +255,7 @@
                 document.createElement('tr');
 
             fila.className = 'seleccionable';
+            fila.style.cursor = "pointer";
 
             fila.tabIndex = 0;
 
@@ -339,62 +341,8 @@
     }
 
     function mostrarDetalle() {
-
         if (!seleccionado) return;
-
-        const detalle =
-            document.getElementById('contenido-detalle');
-
-        detalle.replaceChildren();
-
-        const campos = [
-
-            [
-                'Expediente',
-                seleccionado.numeroExpediente ||
-                seleccionado.folio
-            ],
-
-            ['Materia', seleccionado.materia],
-
-            ['Estado', seleccionado.estatus],
-
-            ['Mesa asignada', seleccionado.mesa],
-
-            ['Fecha de registro', seleccionado.fecha],
-
-            ['Capturista', seleccionado.capturista],
-
-            ['Descripción', seleccionado.descripcion]
-
-        ];
-
-        campos.forEach(([etiqueta, valor]) => {
-
-            const parrafo =
-                document.createElement('p');
-
-            const titulo =
-                document.createElement('strong');
-
-            titulo.textContent = etiqueta + ': ';
-
-            parrafo.appendChild(titulo);
-
-            parrafo.appendChild(
-                document.createTextNode(
-                    String(valor || 'No disponible')
-                )
-            );
-
-            detalle.appendChild(parrafo);
-
-        });
-
-        document.getElementById(
-            'modal-expediente'
-        ).showModal();
-
+        location.href = RegistroFinal.enlace('detalle-expediente.html', seleccionado);
     }
 
     btnDetalle.addEventListener(

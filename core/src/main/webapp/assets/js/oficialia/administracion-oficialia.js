@@ -191,6 +191,53 @@ const AdministracionOficialia = (() => {
 
             seleccionado = datos;
 
+            const recursos = {
+                "materias.html": ["materia", "idMateria"],
+                "distritos.html": ["distrito", "idDistrito"],
+                "juzgados.html": ["juzgado", "idJuzgado"]
+            };
+
+            const pagina = location.pathname.split("/").pop();
+            const recurso = recursos[pagina];
+
+            if (recurso) {
+
+                const [tipo, clave] = recurso;
+                const id = datos[clave];
+
+                document.querySelectorAll("button").forEach(boton => {
+
+                    const texto = boton.textContent.trim().toLowerCase();
+
+                    if (texto === "editar " + tipo) {
+
+                        boton.disabled = !id;
+
+                        boton.onclick = () => {
+                            location.href =
+                                "formulario-" + tipo + ".html?id="
+                                + encodeURIComponent(id);
+                        };
+
+                    }
+
+                    if (texto === "desactivar " + tipo) {
+
+                        boton.disabled = !id || datos.activo === false;
+
+                        boton.onclick = () => {
+                            location.href =
+                                "confirmar-baja.html?tipo="
+                                + encodeURIComponent(pagina.replace(".html", ""))
+                                + "&id=" + encodeURIComponent(id);
+                        };
+
+                    }
+
+                });
+
+            }
+
 
             const boton = elemento("btn-detalle");
 
@@ -221,11 +268,116 @@ const AdministracionOficialia = (() => {
     }
 
 
+    async function cargarCatalogo(tipo) {
+
+        const datos = await consultar(
+            "../../api/admin/catalogos"
+        );
+
+        const registros = datos[tipo] || [];
+
+        elemento("tabla-admin").replaceChildren();
+
+        if (!registros.length) {
+            filaVacia("No existen registros disponibles.");
+            return;
+        }
+
+        registros.forEach(item => {
+
+            const estado = item.activo === undefined
+                ? (item.estado || "No informado")
+                : ([true, 1, "1"].includes(item.activo)
+                    ? "Activo" : "Inactivo");
+
+            if (tipo === "juzgados") {
+
+                agregarFila([
+                    item.numeroJuzgado || item.idJuzgado,
+                    item.nombreJuzgado || item.nombre,
+                    item.distrito || item.nombreDistrito || "",
+                    estado
+                ], item);
+
+            } else if (tipo === "distritos") {
+
+                agregarFila([
+                    item.codigo || item.idDistrito,
+                    item.nombreDistrito || item.nombre,
+                    item.municipio || item.cabecera || "",
+                    estado
+                ], item);
+
+            }
+
+        });
+
+        mensaje("Catalogo consultado correctamente desde el servidor.");
+
+    }
+
+    async function cargarUsuarios() {
+
+        const datos = await consultar("../../api/admin/users");
+
+        const usuarios = datos.usuarios || [];
+
+        elemento("tabla-admin").replaceChildren();
+
+        if (!usuarios.length) {
+            filaVacia("No hay usuarios administrables disponibles.");
+            return;
+        }
+
+        usuarios.forEach(usuario => {
+
+            agregarFila([
+                usuario.claveEmpleado || usuario.clave || usuario.idUsuario,
+                usuario.nombreCompleto || usuario.nombre,
+                usuario.rol || usuario.nombreRol,
+                usuario.estado || (
+                    [true, 1, "1"].includes(usuario.activo)
+                    ? "Activo" : "Inactivo"
+                )
+            ], usuario);
+
+        });
+
+        mensaje("Usuarios consultados desde el servidor.");
+    }
+
+    async function cargarDistritosFormulario() {
+
+        const campo = elemento("distrito");
+
+        if (!campo) return;
+
+        const datos = await consultar("../../api/admin/catalogos");
+
+        campo.replaceChildren(
+            new Option("Seleccionar distrito", "")
+        );
+
+        (datos.distritos || []).forEach(distrito => {
+
+            if ([false, 0, "0"].includes(distrito.activo)) return;
+
+            campo.add(new Option(
+                distrito.nombreDistrito || distrito.nombre,
+                distrito.idDistrito
+            ));
+
+        });
+
+        campo.disabled = false;
+
+    }
+
     async function cargarMaterias() {
 
 
         const datos = await consultar(
-            API + "?accion=materias"
+            "../../api/admin/catalogos"
         );
 
 
@@ -252,7 +404,7 @@ const AdministracionOficialia = (() => {
                 materia.codigo || materia.idMateria,
                 materia.nombreMateria,
                 materia.descripcion || "No disponible",
-                materia.estado || "No informado"
+                materia.activo ? "Activo" : "Inactivo"
             ], materia);
 
 
@@ -260,7 +412,7 @@ const AdministracionOficialia = (() => {
 
 
         mensaje(
-            "Catálogo consultado. La administración de altas, cambios y bajas requiere integración con Oracle."
+            "Catalogo consultado correctamente desde Oracle."
         );
     }
 
@@ -349,25 +501,190 @@ const AdministracionOficialia = (() => {
     }
 
 
-    function validarFormulario(evento) {
-
+    async function validarFormulario(evento) {
 
         evento.preventDefault();
 
-
         const formulario = evento.currentTarget;
 
+        if (!formulario.reportValidity()) return;
 
-        if (!formulario.reportValidity()) {
-            return;
+        if (formulario.dataset.enviando === "true") return;
+
+        const pagina = location.pathname.split("/").pop();
+
+        const parametros = new URLSearchParams();
+
+        const url = new URLSearchParams(location.search);
+
+        const valor = id =>
+            elemento(id)?.value.trim() || "";
+
+        let destino = "";
+
+        let endpoint = "../../api/admin/catalogos";
+
+        if (pagina === "registrar-usuario.html") {
+
+            const password = elemento("password").value;
+
+            if (password !== elemento("confirmar-password").value) {
+
+                mensaje("Las contrasenas no coinciden.", true);
+                return;
+
+            }
+
+            if (new TextEncoder().encode(password).length > 72) {
+
+                mensaje("La contrasena supera la longitud permitida.", true);
+                return;
+
+            }
+
+            endpoint = "../../api/admin/users";
+
+            parametros.set("accion", "crear");
+            parametros.set("nombreCompleto", valor("nombre"));
+            parametros.set("correo", valor("correo"));
+            parametros.set("telefono", valor("telefono"));
+            parametros.set("cargo", valor("cargo"));
+            parametros.set("password", password);
+            parametros.set("rol", valor("rol"));
+            parametros.set("idJuzgado", sesion.idJuzgado);
+
+            destino = "usuarios.html";
+
+        } else
+
+        if (pagina === "formulario-juzgado.html") {
+
+            const id = url.get("idJuzgado") || url.get("id");
+
+            parametros.set(
+                "accion",
+                id ? "editarJuzgado" : "crearJuzgado"
+            );
+
+            if (id) parametros.set("idJuzgado", id);
+
+            parametros.set("numeroJuzgado", valor("numero"));
+            parametros.set("nombreJuzgado", valor("nombre"));
+            parametros.set("idDistrito", valor("distrito"));
+
+            destino = "juzgados.html";
+
         }
 
 
-        servicioPendiente();
+        else if (pagina === "formulario-materia.html") {
+
+            const id = url.get("idMateria") || url.get("id");
+
+            parametros.set(
+                "accion",
+                id ? "editarMateria" : "crearMateria"
+            );
+
+            if (id) parametros.set("idMateria", id);
+
+            parametros.set("nombreMateria", valor("nombre"));
+            parametros.set("codigo", valor("codigo"));
+            parametros.set("descripcion", valor("descripcion"));
+
+            destino = "materias.html";
+
+        } else if (pagina === "formulario-distrito.html") {
+
+            const id = url.get("idDistrito") || url.get("id");
+
+            parametros.set(
+                "accion",
+                id ? "editarDistrito" : "crearDistrito"
+            );
+
+            if (id) parametros.set("idDistrito", id);
+
+            parametros.set("nombreDistrito", valor("nombre"));
+            parametros.set("codigo", valor("codigo"));
+            parametros.set("municipio", valor("cabecera"));
+
+            destino = "distritos.html";
+
+        } else {
+
+            servicioPendiente();
+            return;
+
+        }
+
+        if (valor("estado") === "INACTIVO") {
+
+            mensaje(
+                "La desactivacion debe realizarse mediante la operacion de baja.",
+                true
+            );
+
+            return;
+        }
+
+        if (!confirm("Confirmar los datos del registro?")) return;
+
+        formulario.dataset.enviando = "true";
+
+        const botones = Array.from(
+            formulario.querySelectorAll('button[type="submit"]')
+        );
+
+        botones.forEach(boton => boton.disabled = true);
+
+        try {
+
+            const respuesta = await fetch(endpoint,
+                {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type":
+                            "application/x-www-form-urlencoded; charset=UTF-8"
+                    },
+                    body: parametros.toString()
+                }
+            );
+
+            const datos = await respuesta.json();
+
+            if (!respuesta.ok || datos.ok !== true) {
+
+                throw new Error(
+                    datos.mensaje || "No se pudo guardar el registro."
+                );
+
+            }
+
+            mensaje(
+                datos.mensaje || "Registro guardado correctamente."
+            );
+
+            alert(datos.mensaje || "Registro guardado correctamente.");
+
+            location.href = destino;
+
+        } catch (error) {
+
+            mensaje(error.message, true);
+
+        } finally {
+
+            formulario.dataset.enviando = "false";
+
+            botones.forEach(boton => boton.disabled = false);
+
+        }
+
     }
 
-
-    function configurarFormulario() {
+function configurarFormulario() {
 
 
         const formulario = elemento("form-admin");
@@ -408,6 +725,164 @@ const AdministracionOficialia = (() => {
     }
 
 
+    async function recuperarEdicionCatalogo() {
+
+        const pagina = location.pathname.split("/").pop();
+
+        const tipos = {
+            "formulario-materia.html": ["materias", "idMateria"],
+            "formulario-distrito.html": ["distritos", "idDistrito"],
+            "formulario-juzgado.html": ["juzgados", "idJuzgado"]
+        };
+
+        const tipo = tipos[pagina];
+
+        if (!tipo) return;
+
+        const parametros = new URLSearchParams(location.search);
+        const id = parametros.get("id") || parametros.get(tipo[1]);
+
+        if (!id) return;
+
+        const formulario = elemento("form-admin");
+
+        try {
+
+            const datos = await consultar("../../api/admin/catalogos");
+
+            const registro = (datos[tipo[0]] || []).find(
+                item => String(item[tipo[1]]) === String(id)
+            );
+
+            if (!registro) {
+                throw new Error("Registro no encontrado o no autorizado.");
+            }
+
+            llenar("nombre",
+                registro.nombreMateria ||
+                registro.nombreDistrito ||
+                registro.nombreJuzgado ||
+                registro.nombre
+            );
+
+            llenar("codigo", registro.codigo);
+            llenar("descripcion", registro.descripcion);
+            llenar("cabecera", registro.cabecera || registro.municipio);
+            llenar("numero", registro.numeroJuzgado);
+            llenar("distrito", registro.idDistrito);
+            llenar("estado", registro.activo ? "ACTIVO" : "INACTIVO");
+
+            mensaje("Registro recuperado correctamente para su edicion.");
+
+        } catch (error) {
+
+            formulario.querySelectorAll("input, select, textarea, button")
+                .forEach(campo => campo.disabled = true);
+
+            throw error;
+
+        }
+
+    }
+
+    async function configurarBajaReal() {
+
+        const parametros = new URLSearchParams(location.search);
+
+        const tipo = parametros.get("tipo");
+        const id = parametros.get("id");
+
+        const recursos = {
+            materias: ["idMateria", "eliminarMateria", "nombreMateria"],
+            distritos: ["idDistrito", "eliminarDistrito", "nombreDistrito"],
+            juzgados: ["idJuzgado", "eliminarJuzgado", "nombreJuzgado"]
+        };
+
+        const recurso = recursos[tipo];
+
+        if (!recurso || !id) {
+            mensaje("Selecciona un registro valido.", true);
+            return;
+        }
+
+        const datos = await consultar("../../api/admin/catalogos");
+
+        const registro = (datos[tipo] || []).find(
+            item => String(item[recurso[0]]) === String(id)
+        );
+
+        if (!registro) {
+            mensaje("Registro no encontrado.", true);
+            return;
+        }
+
+        llenar("recurso", registro[recurso[2]] || registro.nombre);
+        llenar("estado", registro.activo ? "ACTIVO" : "INACTIVO");
+
+        const cancelar = elemento("btn-cancelar");
+
+        if (cancelar) cancelar.href = listas[tipo];
+
+        const boton = Array.from(
+            document.querySelectorAll("button")
+        ).find(item =>
+            item.textContent.trim().toLowerCase()
+                .startsWith("confirmar")
+        );
+
+        if (!boton) return;
+
+        boton.disabled = registro.activo !== true;
+
+        boton.onclick = async () => {
+
+            if (!confirm("Confirmas la desactivacion del registro?")) return;
+
+            boton.disabled = true;
+
+            try {
+
+                const cuerpo = new URLSearchParams();
+
+                cuerpo.set("accion", recurso[1]);
+                cuerpo.set(recurso[0], id);
+
+                const respuesta = await fetch(
+                    "../../api/admin/catalogos",
+                    {
+                        method: "POST",
+                        credentials: "same-origin",
+                        headers: {
+                            "Content-Type":
+                                "application/x-www-form-urlencoded; charset=UTF-8"
+                        },
+                        body: cuerpo.toString()
+                    }
+                );
+
+                const resultado = await respuesta.json();
+
+                if (!respuesta.ok || resultado.ok !== true) {
+                    throw new Error(
+                        resultado.mensaje || "No se pudo desactivar."
+                    );
+                }
+
+                alert(resultado.mensaje || "Registro desactivado.");
+
+                location.href = listas[tipo];
+
+            } catch (error) {
+
+                mensaje(error.message, true);
+                boton.disabled = false;
+
+            }
+
+        };
+
+    }
+
     async function iniciar(pagina) {
 
 
@@ -419,16 +894,19 @@ const AdministracionOficialia = (() => {
 
             configurarFormulario();
 
+            if (location.pathname.endsWith("formulario-juzgado.html")) {
+                await cargarDistritosFormulario();
+            }
 
+
+            await recuperarEdicionCatalogo();
             switch (pagina) {
 
 
                 case "usuarios":
 
 
-                    filaVacia(
-                        "Pendiente de conectar la consulta de usuarios de tu juzgado."
-                    );
+                    await cargarUsuarios();
 
 
                     break;
@@ -457,9 +935,7 @@ const AdministracionOficialia = (() => {
                 case "juzgados":
 
 
-                    filaVacia(
-                        "Pendiente de conectar el catálogo judicial."
-                    );
+                    await cargarCatalogo("juzgados");
 
 
                     break;
@@ -468,9 +944,7 @@ const AdministracionOficialia = (() => {
                 case "distritos":
 
 
-                    filaVacia(
-                        "Pendiente de conectar el catálogo de distritos."
-                    );
+                    await cargarCatalogo("distritos");
 
 
                     break;
@@ -488,7 +962,7 @@ const AdministracionOficialia = (() => {
                 case "baja":
 
 
-                    configurarBaja();
+                    await configurarBajaReal();
 
 
                     break;
