@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import mx.edu.utez.sij.dao.oficialia.OficioMesaDAO;
+import mx.edu.utez.sij.model.oficialia.RevisionDuplicidad;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -130,6 +131,14 @@ public class OficioMesaServlet extends HttpServlet {
                 return;
             }
 
+            if ("demandas".equals(accion)) {
+                boolean incluirArchivados = ("ADMIN_OFICIALIA".equals(rol) || "SUPER_ADMIN".equals(rol))
+                        && "true".equalsIgnoreCase(req.getParameter("incluirArchivados"));
+                mx.edu.utez.sij.core.util.JsonResponseUtil.sendJson(resp, HttpServletResponse.SC_OK,
+                        Map.of("ok", true, "demandas", dao.consultarDemandas(idJuzgado, incluirArchivados)));
+                return;
+            }
+
             if ("expedientes".equals(accion)) {
                 if (!"ADMIN_OFICIALIA".equals(rol)
                         && !"OPERADOR_OFICIALIA".equals(rol)
@@ -189,12 +198,6 @@ public class OficioMesaServlet extends HttpServlet {
             }
 
             if ("mesas".equals(accion)) {
-                if (!"ADMIN_OFICIALIA".equals(rol)) {
-                    mx.edu.utez.sij.core.util.JsonResponseUtil.sendMessage(
-                            resp, HttpServletResponse.SC_FORBIDDEN,
-                            false, "Sólo el Administrador de Oficialía puede consultar mesas.");
-                    return;
-                }
                 int idMateria = obtenerEntero(req.getParameter("idMateria"));
                 Map<String, Object> respuesta = new HashMap<>();
                 respuesta.put("ok", true);
@@ -459,10 +462,13 @@ public class OficioMesaServlet extends HttpServlet {
                             partesJson,
                             nombrePromoventeBusqueda,
                             curpRfcPromoventeBusqueda,
-                            "true".equalsIgnoreCase(
-                                    aceptarDuplicidadParametro)
+                            "OPERADOR_OFICIALIA".equals(rol) && "true".equalsIgnoreCase(aceptarDuplicidadParametro)
+                                    && session.getAttribute(RevisionDuplicidad.AUTORIZADA) instanceof RevisionDuplicidad revision
+                                    ? revision : null,
+                            obtenerEntero(req.getParameter("idMesa"))
                     );
 
+            session.removeAttribute(RevisionDuplicidad.AUTORIZADA);
             mx.edu.utez.sij.core.util.JsonResponseUtil.sendJson(
                     resp, HttpServletResponse.SC_CREATED, resultado);
 

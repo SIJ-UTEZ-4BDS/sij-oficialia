@@ -3,19 +3,7 @@ package mx.edu.utez.sij.dao.oficialia;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
-import java.util.Set;
-
 public final class ValidacionDatosOficialia {
-
-    private static final Set<String> ESTADOS_CURP = Set.of(
-            "AS", "BC", "BS", "CC", "CL", "CM", "CS", "CH", "DF", "DG",
-            "GT", "GR", "HG", "JC", "MC", "MN", "MS", "NT", "NL", "OC",
-            "PL", "QT", "QR", "SP", "SL", "SR", "TC", "TS", "TL", "VZ",
-            "YN", "ZS", "NE");
-    private static final String VALORES_CURP =
-            "0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
-    private static final String VALORES_RFC =
-            "0123456789ABCDEFGHIJKLMN&OPQRSTUVWXYZ Ñ";
 
     private ValidacionDatosOficialia() {
     }
@@ -293,65 +281,12 @@ public final class ValidacionDatosOficialia {
                 ? "" : elemento.getAsString().trim();
     }
 
+    // Validación de captura: no acredita identidad ni existencia del registro.
     private static boolean curpValida(String curp) {
-        if (!curp.matches(
-                "^[A-Z][AEIOUX][A-Z]{2}\\d{6}[HM][A-Z]{2}"
-                        + "[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9]\\d$")) {
-            return false;
-        }
-        String estado = curp.substring(11, 13);
-        if (!ESTADOS_CURP.contains(estado) || !fechaValida(curp, 4)) {
-            return false;
-        }
-        int suma = 0;
-        for (int indice = 0; indice < 17; indice++) {
-            int valorCaracter = VALORES_CURP.indexOf(curp.charAt(indice));
-            if (valorCaracter < 0) {
-                return false;
-            }
-            suma += valorCaracter * (18 - indice);
-        }
-        return (10 - suma % 10) % 10 == curp.charAt(17) - '0';
+        return curp.matches("^(?=.*[A-ZÑ])(?=.*[0-9])[A-ZÑ0-9]{18}$");
     }
 
     private static boolean rfcValido(String rfc) {
-        if ("XAXX010101000".equals(rfc)
-                || "XEXX010101000".equals(rfc)) {
-            return true;
-        }
-        if (!rfc.matches("^[A-ZÑ&]{3,4}\\d{6}[A-Z0-9]{2}[0-9A]$")) {
-            return false;
-        }
-        int fechaOffset = rfc.length() == 12 ? 3 : 4;
-        if (!fechaValida(rfc, fechaOffset)) {
-            return false;
-        }
-        String normalizado = rfc.length() == 12 ? " " + rfc : rfc;
-        int suma = 0;
-        for (int indice = 0; indice < 12; indice++) {
-            int valorCaracter = VALORES_RFC.indexOf(normalizado.charAt(indice));
-            if (valorCaracter < 0) {
-                return false;
-            }
-            suma += valorCaracter * (13 - indice);
-        }
-        int residuo = suma % 11;
-        String verificador = residuo == 0 ? "0"
-                : residuo == 1 ? "A" : String.valueOf(11 - residuo);
-        return verificador.equals(rfc.substring(rfc.length() - 1));
-    }
-
-    private static boolean fechaValida(String valor, int offset) {
-        int anio = Integer.parseInt(valor.substring(offset, offset + 2));
-        int mes = Integer.parseInt(valor.substring(offset + 2, offset + 4));
-        int dia = Integer.parseInt(valor.substring(offset + 4, offset + 6));
-        if (mes < 1 || mes > 12 || dia < 1) {
-            return false;
-        }
-        int[] diasMes = {
-                31, anio % 4 == 0 ? 29 : 28, 31, 30, 31, 30,
-                31, 31, 30, 31, 30, 31
-        };
-        return dia <= diasMes[mes - 1];
+        return rfc.matches("^(?=.*[A-ZÑ&])(?=.*[0-9])[A-ZÑ&0-9]{12,13}$");
     }
 }

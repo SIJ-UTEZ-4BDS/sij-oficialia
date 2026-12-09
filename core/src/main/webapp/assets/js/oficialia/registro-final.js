@@ -189,7 +189,7 @@ const RegistroFinal = {
     async consultarExpedientes() {
 
         const respuesta = await fetch(
-            '../../api/oficialia/mesas-oficio?accion=historial',
+            '../../api/oficialia/mesas-oficio?accion=expedientes',
             {
                 credentials: 'same-origin',
                 cache: 'no-store',

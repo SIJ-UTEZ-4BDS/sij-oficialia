@@ -251,6 +251,7 @@
         document.getElementById('btn-asunto-diferente');
 
     function actualizarBotones() {
+        btnSin.textContent = coincidencias.length ? 'Continuar con asunto diferente' : 'Sin coincidencias';
 
         btnRevisar.disabled =
             ocupado || coincidencias.length === 0;

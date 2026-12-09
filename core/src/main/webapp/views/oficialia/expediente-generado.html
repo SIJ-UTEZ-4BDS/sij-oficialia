@@ -140,6 +140,8 @@
 
                         </button>
 
+                        <button class="ofi-button" id="btn-anexos" type="button" disabled>Gestionar anexos</button>
+                        <a class="ofi-button" href="demandas-registradas.html">Ver demandas registradas</a>
                         <a class="ofi-button"
                            href="bandeja-expedientes.html">
 
@@ -179,6 +181,7 @@
             RegistroFinal.llenar('mesa', e.mesa || 'Sin mesa asignada');
             document.getElementById('btn-acuse').disabled = !(e.folioRecepcion && e.numeroExpediente);
             document.getElementById('btn-expediente').disabled = false;
+            document.getElementById('btn-anexos').disabled = false;
         } catch (error) {
             document.getElementById('alerta-registro').className = 'ofi-final-alerta ofi-final-error';
             document.getElementById('titulo-registro').textContent = 'Registro no confirmado';
@@ -190,6 +193,9 @@
     };
     document.getElementById('btn-expediente').onclick = () => {
         if (expedienteActual) location.href = RegistroFinal.enlace('detalle-expediente.html', expedienteActual);
+    };
+    document.getElementById('btn-anexos').onclick = () => {
+        if (expedienteActual) location.href = RegistroFinal.enlace('anexos-expediente.html', expedienteActual);
     };
     iniciarPantalla();
 </script>

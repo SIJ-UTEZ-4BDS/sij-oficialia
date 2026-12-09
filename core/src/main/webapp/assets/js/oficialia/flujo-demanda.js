@@ -159,6 +159,9 @@ const FlujoOficialia = {
 
                     </a>
 
+                    <a href="demandas-registradas.html">
+                        <i class="bi bi-journal-text"></i> Demandas registradas
+                    </a>
                     <a href="bandeja-expedientes.html">
 
                         <i class="bi bi-people"></i>

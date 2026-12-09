@@ -1,6 +1,7 @@
 
 package mx.edu.utez.sij.controller.api;
 
+import mx.edu.utez.sij.model.oficialia.RevisionDuplicidad;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -257,12 +258,6 @@ public class ExpedienteMesaServlet extends HttpServlet {
                         mesasRespuesta
                 );
 
-                response.put(
-                        "mesaAutomatica",
-                        mesasRespuesta.isEmpty()
-                                ? null
-                                : mesasRespuesta.get(0)
-                );
 
                 JsonResponseUtil.sendJson(
                         resp,
@@ -554,9 +549,14 @@ public class ExpedienteMesaServlet extends HttpServlet {
                             partesJson,
                             nombrePromoventeBusqueda,
                             curpRfcPromoventeBusqueda,
-                            aceptarDuplicidad
+                            aceptarDuplicidad && "OPERADOR_OFICIALIA".equals(rol)
+                                    && session.getAttribute(RevisionDuplicidad.AUTORIZADA) instanceof RevisionDuplicidad revision
+                                    ? revision : null,
+                            Integer.parseInt(req.getParameter("idMesa") == null
+                                    ? "0" : req.getParameter("idMesa"))
                     );
 
+            session.removeAttribute(RevisionDuplicidad.AUTORIZADA);
             JsonResponseUtil.sendJson(
                     resp,
                     HttpServletResponse.SC_CREATED,

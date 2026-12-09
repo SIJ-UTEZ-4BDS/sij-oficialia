@@ -244,6 +244,9 @@
             <div class="modal-body">
                 <p class="text-muted">Verifica que la información sea correcta antes de guardar el expediente.</p>
                 <div id="confirmacion-contenido"></div>
+                <label for="mesa-confirmacion" class="form-label mt-3">Selecciona mesa compatible</label>
+                <select id="mesa-confirmacion" class="form-select" disabled><option value="">Consultando mesas...</option></select>
+                <p id="estado-mesa-confirmacion" role="status"></p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>

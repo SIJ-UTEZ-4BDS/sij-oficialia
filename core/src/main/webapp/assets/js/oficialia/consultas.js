@@ -38,7 +38,7 @@ function mostrarBandeja(expedientes) {
     function dibujar() {
         const texto = filtro.value.trim().toLocaleLowerCase('es-MX');
         const resultados = expedientes.filter(expediente =>
-            [expediente.folio, expediente.materia, expediente.estatus, expediente.mesa]
+            [expediente.folio, expediente.numeroExpediente, expediente.materia, expediente.estatus, expediente.mesa, expediente.fechaRecepcion, expediente.fechaRadicacion]
                 .some(valor => String(valor ?? '').toLocaleLowerCase('es-MX').includes(texto))
         );
 

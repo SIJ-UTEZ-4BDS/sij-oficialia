@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpSession;
 
 import mx.edu.utez.sij.core.auth.LoginServlet;
 import mx.edu.utez.sij.core.config.ConexionOracle;
+import mx.edu.utez.sij.model.oficialia.Usuario;
 import mx.edu.utez.sij.core.util.EmployeeCodeUtil;
 import mx.edu.utez.sij.core.util.JsonResponseUtil;
 
@@ -405,6 +406,7 @@ public class UserAdminServlet extends HttpServlet {
                         THEN 1
                         ELSE 0
                     END AS BLOQUEADO,
+                    u.BLOQUEADO_HASTA,
                     u.FECHA_CREACION,
                     CASE
                         WHEN j.ID_JUZGADO IS NULL
@@ -461,116 +463,37 @@ public class UserAdminServlet extends HttpServlet {
 
                     while (rs.next()) {
 
-                        Map<String, Object> usuario =
-                                new HashMap<>();
-
-                        String rolUsuario =
-                                rs.getString("ROL");
-
-                        String distrito =
-                                valor(
-                                        rs.getString(
-                                                "NOMBRE_DISTRITO"
-                                        )
-                                );
-
-                        String juzgado =
-                                valor(
-                                        rs.getString(
-                                                "NOMBRE_JUZGADO"
-                                        )
-                                );
-
-                        usuario.put(
-                                "idUsuario",
-                                rs.getInt("ID_USUARIO")
-                        );
-
-                        usuario.put(
-                                "claveEmpleado",
-                                valor(rs.getString("CLAVE_EMPLEADO"))
-                        );
-
-                        usuario.put(
-                                "nombreCompleto",
-                                valor(rs.getString("NOMBRE_COMPLETO"))
-                        );
-
-                        usuario.put(
-                                "correo",
-                                valor(rs.getString("CORREO"))
-                        );
-
-                        usuario.put(
-                                "telefono",
-                                valor(rs.getString("TELEFONO_CONTACTO"))
-                        );
-
-                        usuario.put(
-                                "curp",
-                                valor(rs.getString("CURP"))
-                        );
-
-                        usuario.put(
-                                "cargo",
-                                valor(rs.getString("CARGO_ESPECIFICO"))
-                        );
-
-                        usuario.put(
-                                "modulo",
-                                resolveModuloFromRole(rolUsuario)
-                        );
-
-                        usuario.put(
-                                "rol",
-                                rolUsuario
-                        );
-
-                        int idJuzgado =
-                                rs.getInt("ID_JUZGADO");
-
-                        usuario.put(
-                                "idJuzgado",
-                                rs.wasNull()
-                                        ? null
-                                        : idJuzgado
-                        );
-
-                        usuario.put(
-                                "juzgado",
-                                juzgado
-                                        + (distrito.isBlank()
-                                        ? ""
-                                        : " • " + distrito)
-                        );
-
-                        usuario.put(
-                                "activo",
-                                rs.getInt("ACTIVO") == 1
-                        );
-
-                        usuario.put(
-                                "intentosFallidos",
-                                rs.getInt("INTENTOS_FALLIDOS")
-                        );
-
-                        usuario.put(
-                                "bloqueado",
-                                rs.getInt("BLOQUEADO") == 1
-                        );
-
-                        Timestamp fecha =
-                                rs.getTimestamp(
-                                        "FECHA_CREACION"
-                                );
-
-                        usuario.put(
-                                "fechaAlta",
-                                fecha == null
-                                        ? ""
-                                        : fecha.toString()
-                        );
-
+                        String rolUsuario = rs.getString("ROL");
+                        String distrito = valor(rs.getString("NOMBRE_DISTRITO"));
+                        String juzgado = valor(rs.getString("NOMBRE_JUZGADO"));
+                        int idJuzgado = rs.getInt("ID_JUZGADO");
+                        Integer juzgadoId = rs.wasNull() ? null : idJuzgado;
+                        Timestamp fecha = rs.getTimestamp("FECHA_CREACION");
+                        Timestamp bloqueo = rs.getTimestamp("BLOQUEADO_HASTA");
+                        Usuario dato = new Usuario(rs.getInt("ID_USUARIO"), valor(rs.getString("CLAVE_EMPLEADO")),
+                                valor(rs.getString("NOMBRE_COMPLETO")), valor(rs.getString("CORREO")),
+                                valor(rs.getString("TELEFONO_CONTACTO")), valor(rs.getString("CURP")),
+                                valor(rs.getString("CARGO_ESPECIFICO")), resolveModuloFromRole(rolUsuario), rolUsuario,
+                                juzgadoId, juzgado + (distrito.isBlank() ? "" : " • " + distrito),
+                                rs.getInt("ACTIVO")==1, rs.getInt("INTENTOS_FALLIDOS"),
+                                rs.getInt("BLOQUEADO")==1, bloqueo == null ? "" : bloqueo.toString(), fecha == null ? "" : fecha.toString());
+                        Map<String, Object> usuario = new HashMap<>();
+                        usuario.put("idUsuario", dato.idUsuario());
+                        usuario.put("claveEmpleado", dato.claveEmpleado());
+                        usuario.put("nombreCompleto", dato.nombreCompleto());
+                        usuario.put("correo", dato.correo());
+                        usuario.put("telefono", dato.telefono());
+                        usuario.put("curp", dato.curp());
+                        usuario.put("cargo", dato.cargo());
+                        usuario.put("modulo", dato.modulo());
+                        usuario.put("rol", dato.rol());
+                        usuario.put("idJuzgado", dato.idJuzgado());
+                        usuario.put("juzgado", dato.juzgado());
+                        usuario.put("activo", dato.activo());
+                        usuario.put("intentosFallidos", dato.intentosFallidos());
+                        usuario.put("bloqueado", dato.bloqueado());
+                        usuario.put("bloqueadoHasta", dato.bloqueadoHasta());
+                        usuario.put("fechaAlta", dato.fechaAlta());
                         usuarios.add(usuario);
                     }
                 }

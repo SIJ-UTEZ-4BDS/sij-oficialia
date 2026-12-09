@@ -8,6 +8,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import mx.edu.utez.sij.core.config.ConexionOracle;
+import mx.edu.utez.sij.model.oficialia.Materia;
+import mx.edu.utez.sij.model.oficialia.Distrito;
+import mx.edu.utez.sij.model.oficialia.Juzgado;
 import mx.edu.utez.sij.core.util.JsonResponseUtil;
 
 import java.io.IOException;
@@ -174,34 +177,14 @@ public class CatalogoAdminServlet extends HttpServlet {
 
             while (rs.next()) {
 
-                Map<String, Object> materia =
-                        new HashMap<>();
-
-                materia.put(
-                        "idMateria",
-                        rs.getInt("ID_MATERIA")
-                );
-
-                materia.put(
-                        "nombreMateria",
-                        rs.getString("NOMBRE")
-                );
-
-                materia.put(
-                        "codigo",
-                        valor(rs.getString("CODIGO"))
-                );
-
-                materia.put(
-                        "descripcion",
-                        valor(rs.getString("DESCRIPCION"))
-                );
-
-                materia.put(
-                        "activo",
-                        rs.getInt("ACTIVO") == 1
-                );
-
+                Materia dato = new Materia(rs.getInt("ID_MATERIA"), rs.getString("NOMBRE"),
+                        valor(rs.getString("CODIGO")), valor(rs.getString("DESCRIPCION")), rs.getInt("ACTIVO")==1);
+                Map<String, Object> materia = new HashMap<>();
+                materia.put("idMateria", dato.idMateria());
+                materia.put("nombreMateria", dato.nombreMateria());
+                materia.put("codigo", dato.codigo());
+                materia.put("descripcion", dato.descripcion());
+                materia.put("activo", dato.activo());
                 materias.add(materia);
             }
         }
@@ -237,49 +220,17 @@ public class CatalogoAdminServlet extends HttpServlet {
 
             while (rs.next()) {
 
-                Map<String, Object> distrito =
-                        new HashMap<>();
-
-                distrito.put(
-                        "idDistrito",
-                        rs.getInt("ID_DISTRITO")
-                );
-
-                distrito.put(
-                        "nombreDistrito",
-                        rs.getString("NOMBRE")
-                );
-
-                distrito.put(
-                        "codigo",
-                        valor(rs.getString("CODIGO"))
-                );
-
-                distrito.put(
-                        "municipio",
-                        valor(rs.getString("CABECERA"))
-                );
-
-                distrito.put(
-                        "cabecera",
-                        valor(rs.getString("CABECERA"))
-                );
-
-                distrito.put(
-                        "idDistritoCercano",
-                        null
-                );
-
-                distrito.put(
-                        "nombreCercano",
-                        "Sin configurar"
-                );
-
-                distrito.put(
-                        "activo",
-                        rs.getInt("ACTIVO") == 1
-                );
-
+                Distrito dato = new Distrito(rs.getInt("ID_DISTRITO"), rs.getString("NOMBRE"),
+                        valor(rs.getString("CODIGO")), valor(rs.getString("CABECERA")), rs.getInt("ACTIVO")==1);
+                Map<String, Object> distrito = new HashMap<>();
+                distrito.put("idDistrito", dato.idDistrito());
+                distrito.put("nombreDistrito", dato.nombreDistrito());
+                distrito.put("codigo", dato.codigo());
+                distrito.put("municipio", dato.cabecera());
+                distrito.put("cabecera", dato.cabecera());
+                distrito.put("idDistritoCercano", null);
+                distrito.put("nombreCercano", "Sin configurar");
+                distrito.put("activo", dato.activo());
                 distritos.add(distrito);
             }
         }
@@ -318,37 +269,18 @@ public class CatalogoAdminServlet extends HttpServlet {
 
             while (rs.next()) {
 
-                int idJuzgado =
-                        rs.getInt("ID_JUZGADO");
-
-                Map<String, Object> juzgado =
-                        new HashMap<>();
-
-                juzgado.put("idJuzgado", idJuzgado);
-
-                juzgado.put(
-                        "numeroJuzgado",
-                        valor(rs.getString("NUMERO_JUZGADO"))
-                );
-
-                juzgado.put(
-                        "nombreJuzgado",
-                        rs.getString("NOMBRE")
-                );
-
-                int idDistrito =
-                        rs.getInt("ID_DISTRITO");
-
-                juzgado.put(
-                        "idDistrito",
-                        rs.wasNull() ? null : idDistrito
-                );
-
-                juzgado.put(
-                        "distrito",
-                        valor(rs.getString("NOMBRE_DISTRITO"))
-                );
-
+                int idJuzgado = rs.getInt("ID_JUZGADO");
+                int idDistrito = rs.getInt("ID_DISTRITO");
+                Integer distritoId = rs.wasNull() ? null : idDistrito;
+                Juzgado dato = new Juzgado(idJuzgado, valor(rs.getString("NUMERO_JUZGADO")),
+                        rs.getString("NOMBRE"), distritoId, valor(rs.getString("NOMBRE_DISTRITO")),
+                        rs.getInt("ACTIVO")==1);
+                Map<String, Object> juzgado = new HashMap<>();
+                juzgado.put("idJuzgado", dato.idJuzgado());
+                juzgado.put("numeroJuzgado", dato.numeroJuzgado());
+                juzgado.put("nombreJuzgado", dato.nombreJuzgado());
+                juzgado.put("idDistrito", dato.idDistrito());
+                juzgado.put("distrito", dato.distrito());
                 List<Map<String, Object>> materias =
                         consultarMateriasJuzgado(
                                 conn,
@@ -376,10 +308,7 @@ public class CatalogoAdminServlet extends HttpServlet {
                                 : String.join(", ", nombres)
                 );
 
-                juzgado.put(
-                        "activo",
-                        rs.getInt("ACTIVO") == 1
-                );
+                juzgado.put("activo", dato.activo());
 
                 juzgados.add(juzgado);
             }

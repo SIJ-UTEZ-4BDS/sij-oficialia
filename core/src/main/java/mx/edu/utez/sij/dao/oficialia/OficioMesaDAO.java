@@ -8,6 +8,11 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
 import mx.edu.utez.sij.core.config.ConexionOracle;
+import mx.edu.utez.sij.model.oficialia.Demanda;
+import mx.edu.utez.sij.model.oficialia.RevisionDuplicidad;
+import mx.edu.utez.sij.model.oficialia.MesaOficialia;
+import mx.edu.utez.sij.model.oficialia.ParteOficio;
+import mx.edu.utez.sij.model.oficialia.HistorialCambio;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -121,7 +126,8 @@ public class OficioMesaDAO {
             String partesJson,
             String nombrePromoventeBusqueda,
             String curpRfcPromoventeBusqueda,
-            boolean aceptarDuplicidad
+            RevisionDuplicidad revision,
+            int idMesa
     ) throws SQLException, CoincidenciasException {
 
         if (idMateria <= 0
@@ -153,37 +159,12 @@ public class OficioMesaDAO {
                         && partes.get("denunciaAnonima")
                         .getAsBoolean();
 
-        String nombrePromovente =
-                denunciaAnonima
-                        ? ""
-                        : textoParte(
-                        partes,
-                        "promovente",
-                        "nombreCompleto"
-                );
-
-        String curpRfcPromovente =
-                denunciaAnonima
-                        ? ""
-                        : textoParte(
-                        partes,
-                        "promovente",
-                        "curpRfc"
-                );
-
-        String nombreDemandado =
-                textoParte(
-                        partes,
-                        "demandado",
-                        "nombreCompleto"
-                );
-
-        String curpRfcDemandado =
-                textoParte(
-                        partes,
-                        "demandado",
-                        "curpRfc"
-                );
+        ParteOficio promovente = leerParte(partes, "promovente", denunciaAnonima);
+        ParteOficio demandado = leerParte(partes, "demandado", false);
+        String nombrePromovente = promovente.nombreCompleto();
+        String curpRfcPromovente = promovente.curpRfc();
+        String nombreDemandado = demandado.nombreCompleto();
+        String curpRfcDemandado = demandado.curpRfc();
 
         String tipoTramite = texto(partes, "tipoTramite");
 
@@ -221,19 +202,20 @@ public class OficioMesaDAO {
                                         descripcion
                                 );
 
-                if (!coincidencias.isEmpty()
-                        && !aceptarDuplicidad) {
+                if (!coincidencias.isEmpty() && (revision == null || !revision.autoriza(
+                        idUsuario, idJuzgado, idMateria, nombrePromovente, curpRfcPromovente,
+                        nombreDemandado, curpRfcDemandado, descripcion, coincidencias))) {
 
                     throw new CoincidenciasException(
                             coincidencias
                     );
                 }
 
-                int idMesa = obtenerMesaMenorCarga(
-                        conn,
-                        idMateria,
-                        idJuzgado
-                );
+                if (idMesa <= 0) {
+                    throw new IllegalArgumentException("Selecciona una mesa compatible.");
+                }
+
+                validarMesa(conn, idJuzgado, idMateria, idMesa);
 
                 long idRegistro = insertarRegistro(
                         conn,
@@ -597,59 +579,6 @@ public class OficioMesaDAO {
     // ASIGNACION DE MESAS
     // =====================================================
 
-    private int obtenerMesaMenorCarga(
-            Connection conn,
-            int idMateria,
-            int idJuzgado
-    ) throws SQLException {
-
-        String sql = """
-                SELECT m.ID_MESA
-                FROM MESAS m
-                WHERE m.ID_MATERIA = ?
-                  AND m.ID_JUZGADO = ?
-                  AND UPPER(TRIM(m.ESTADO))
-                      IN ('ACTIVA', 'ACTIVO', 'DISPONIBLE')
-                ORDER BY (
-                    SELECT COUNT(*)
-                    FROM OFICIALIA_EXPEDIENTES e
-                    WHERE e.ID_MESA = m.ID_MESA
-                      AND e.ACTIVO = 1
-                ), m.ID_MESA
-                FETCH FIRST 1 ROWS ONLY
-                """;
-
-        int idMesa;
-
-        try (PreparedStatement ps =
-                     conn.prepareStatement(sql)) {
-
-            ps.setInt(1, idMateria);
-            ps.setInt(2, idJuzgado);
-
-            try (ResultSet rs = ps.executeQuery()) {
-
-                if (!rs.next()) {
-
-                    throw new IllegalArgumentException(
-                            "No hay mesas activas para la materia y juzgado."
-                    );
-                }
-
-                idMesa = rs.getInt("ID_MESA");
-            }
-        }
-
-        validarMesa(
-                conn,
-                idJuzgado,
-                idMateria,
-                idMesa
-        );
-
-        return idMesa;
-    }
-
     private void validarMesa(
             Connection conn,
             int idJuzgado,
@@ -771,9 +700,12 @@ public class OficioMesaDAO {
                     Map<String, Object> mesa =
                             new HashMap<>();
 
-                    mesa.put("idMesa", idMesa);
-                    mesa.put("nombre", nombre);
-                    mesa.put("nombreMesa", nombre);
+                    MesaOficialia modelo = new MesaOficialia(idMesa, rs.getInt("ID_MATERIA"),
+                            rs.getInt("ID_JUZGADO"), nombre, rs.getInt("CARGA_ACTUAL"), true);
+                    mesa.put("idMesa", modelo.getIdMesa());
+                    mesa.put("nombre", modelo.getNombreMesa());
+                    mesa.put("nombreMesa", modelo.getNombreMesa());
+                    mesa.put("disponible", modelo.isDisponible());
 
                     mesa.put(
                             "estado",
@@ -834,6 +766,56 @@ public class OficioMesaDAO {
                     incluirArchivados
             );
         }
+    }
+
+    /** Todas las demandas del juzgado, incluso improcedentes y archivadas (si se autoriza). */
+    public List<Demanda> consultarDemandas(int idJuzgado, boolean incluirArchivados) throws SQLException {
+        List<Demanda> demandas = new ArrayList<>();
+        String sql = """
+                SELECT r.ID_REGISTRO, r.FOLIO, x.ID_EXPEDIENTE, x.NUMERO_EXPEDIENTE,
+                       r.ID_MATERIA, m.NOMBRE AS MATERIA, r.ID_JUZGADO,
+                       j.NOMBRE AS JUZGADO, x.ID_MESA, me.NOMBRE_MESA AS MESA,
+                       r.ID_USUARIO, u.NOMBRE_COMPLETO AS CAPTURISTA,
+                       r.TIPO_TRAMITE, r.FECHA_REGISTRO, x.FECHA_RADICACION,
+                       COALESCE(x.ESTATUS, r.ESTATUS) AS ESTATUS,
+                       CASE WHEN r.ACTIVO=1 AND NVL(x.ACTIVO,1)=1 THEN 1 ELSE 0 END AS ACTIVO,
+                       r.DENUNCIA_ANONIMA, r.MOTIVO_IMPROCEDENCIA,
+                       CASE WHEN UPPER(TRIM(COALESCE(x.ESTATUS,r.ESTATUS))) IN
+                                  ('FINALIZADO','FINALIZADA','CONCLUIDO','CONCLUIDA')
+                            THEN (SELECT MAX(a.FECHA_EVENTO) FROM AUDITORIA a
+                                  WHERE a.MODULO='OFICIALIA_REGISTRO'
+                                    AND a.ENTIDAD='OFICIALIA_REGISTROS'
+                                    AND a.ID_REGISTRO_AFECTADO=TO_CHAR(r.ID_REGISTRO)
+                                    AND JSON_VALUE(a.DETALLE, '$.campo')='estatus'
+                                    AND UPPER(TRIM(JSON_VALUE(a.DETALLE, '$.valorNuevo')))=
+                                        UPPER(TRIM(COALESCE(x.ESTATUS,r.ESTATUS))))
+                       END AS FECHA_FINALIZACION
+                FROM OFICIALIA_REGISTROS r
+                LEFT JOIN OFICIALIA_EXPEDIENTES x ON x.ID_REGISTRO=r.ID_REGISTRO
+                LEFT JOIN MATERIAS m ON m.ID_MATERIA=r.ID_MATERIA
+                LEFT JOIN JUZGADOS j ON j.ID_JUZGADO=r.ID_JUZGADO
+                LEFT JOIN MESAS me ON me.ID_MESA=x.ID_MESA
+                LEFT JOIN USUARIOS u ON u.ID_USUARIO=r.ID_USUARIO
+                WHERE r.ID_JUZGADO=? AND (?=1 OR (r.ACTIVO=1 AND NVL(x.ACTIVO,1)=1))
+                ORDER BY r.FECHA_REGISTRO DESC NULLS LAST, r.ID_REGISTRO DESC
+                """;
+        try (Connection conn = ConexionOracle.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idJuzgado);
+            ps.setInt(2, incluirArchivados ? 1 : 0);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    demandas.add(new Demanda(rs.getLong("ID_REGISTRO"), rs.getString("FOLIO"),
+                            numeroLong(rs,"ID_EXPEDIENTE"), rs.getString("NUMERO_EXPEDIENTE"),
+                            rs.getInt("ID_MATERIA"), rs.getString("MATERIA"), rs.getInt("ID_JUZGADO"),
+                            rs.getString("JUZGADO"), numeroInteger(rs,"ID_MESA"), rs.getString("MESA"),
+                            rs.getInt("ID_USUARIO"), rs.getString("CAPTURISTA"), rs.getString("TIPO_TRAMITE"),
+                            fecha(rs.getTimestamp("FECHA_REGISTRO")), fecha(rs.getTimestamp("FECHA_RADICACION")),
+                            fecha(rs.getTimestamp("FECHA_FINALIZACION")), rs.getString("ESTATUS"), rs.getInt("ACTIVO")==1, rs.getInt("DENUNCIA_ANONIMA")==1,
+                            rs.getString("MOTIVO_IMPROCEDENCIA")));
+                }
+            }
+        }
+        return demandas;
     }
 
     private List<Map<String, Object>> consultarRegistros(
@@ -2027,58 +2009,20 @@ public class OficioMesaDAO {
                                     rs.getString("DETALLE")
                             );
 
-                    Map<String, Object> evento =
-                            new HashMap<>();
-
-                    evento.put(
-                            "idAuditoria",
-                            rs.getLong("ID_AUDITORIA")
-                    );
-
-                    evento.put(
-                            "folio",
-                            rs.getString("FOLIO")
-                    );
-
-                    evento.put(
-                            "fuente",
-                            rs.getString("MODULO")
-                    );
-
-                    evento.put(
-                            "accion",
-                            rs.getString("ACCION")
-                    );
-
-                    evento.put(
-                            "campo",
-                            texto(detalle, "campo")
-                    );
-
-                    evento.put(
-                            "valorAnterior",
-                            texto(detalle, "valorAnterior")
-                    );
-
-                    evento.put(
-                            "valorNuevo",
-                            texto(detalle, "valorNuevo")
-                    );
-
-                    evento.put(
-                            "fecha",
-                            fecha(
-                                    rs.getTimestamp(
-                                            "FECHA_EVENTO"
-                                    )
-                            )
-                    );
-
-                    evento.put(
-                            "responsable",
-                            rs.getString("RESPONSABLE")
-                    );
-
+                    HistorialCambio cambio = new HistorialCambio(rs.getLong("ID_AUDITORIA"),
+                            rs.getString("FOLIO"), rs.getString("MODULO"), rs.getString("ACCION"),
+                            texto(detalle, "campo"), texto(detalle, "valorAnterior"), texto(detalle, "valorNuevo"),
+                            fecha(rs.getTimestamp("FECHA_EVENTO")), rs.getString("RESPONSABLE"));
+                    Map<String, Object> evento = new HashMap<>();
+                    evento.put("idAuditoria", cambio.idAuditoria());
+                    evento.put("folio", cambio.folio());
+                    evento.put("fuente", cambio.fuente());
+                    evento.put("accion", cambio.accion());
+                    evento.put("campo", cambio.campo());
+                    evento.put("valorAnterior", cambio.valorAnterior());
+                    evento.put("valorNuevo", cambio.valorNuevo());
+                    evento.put("fecha", cambio.fecha());
+                    evento.put("responsable", cambio.responsable());
                     eventos.add(evento);
                 }
             }
@@ -2608,6 +2552,20 @@ public class OficioMesaDAO {
         throw new IllegalArgumentException(
                 "Los datos de las partes no tienen un formato valido."
         );
+    }
+
+    private ParteOficio leerParte(JsonObject partes, String clave, boolean anonimo) {
+        String rolParte = "promovente".equals(clave) ? "DEMANDANTE" : "DEMANDADO";
+        if (anonimo) return new ParteOficio("", "", "", "", "", "", rolParte, true);
+        JsonElement elemento = partes.get(clave);
+        JsonObject dato = elemento != null && elemento.isJsonObject()
+                ? elemento.getAsJsonObject() : new JsonObject();
+        JsonElement contactoElemento = dato.get("contacto");
+        JsonObject contacto = contactoElemento != null && contactoElemento.isJsonObject()
+                ? contactoElemento.getAsJsonObject() : dato;
+        return new ParteOficio(texto(dato, "nombreCompleto"), texto(dato, "curpRfc"),
+                texto(dato, "tipoPersona"), texto(contacto, "telefono"),
+                texto(contacto, "correoElectronico"), texto(dato, "domicilio"), rolParte, false);
     }
 
     private String textoParte(

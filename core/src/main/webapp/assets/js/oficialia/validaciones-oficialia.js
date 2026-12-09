@@ -1,69 +1,15 @@
 "use strict";
 
 (function (global) {
-    const estadosCurp = new Set([
-        "AS", "BC", "BS", "CC", "CL", "CM", "CS", "CH", "DF", "DG",
-        "GT", "GR", "HG", "JC", "MC", "MN", "MS", "NT", "NL", "OC",
-        "PL", "QT", "QR", "SP", "SL", "SR", "TC", "TS", "TL", "VZ",
-        "YN", "ZS", "NE"
-    ]);
-
-    function fechaValida(valor, offset) {
-        const anio = Number(valor.slice(offset, offset + 2));
-        const mes = Number(valor.slice(offset + 2, offset + 4));
-        const dia = Number(valor.slice(offset + 4, offset + 6));
-        if (mes < 1 || mes > 12 || dia < 1) return false;
-        const diasMes = [
-            31, anio % 4 === 0 ? 29 : 28, 31, 30, 31, 30,
-            31, 31, 30, 31, 30, 31
-        ];
-        return dia <= diasMes[mes - 1];
-    }
-
+    // Validación de captura: formato básico, no verificación oficial de identidad.
     function esCurp(valor) {
         const curp = String(valor || "").trim().toUpperCase();
-        const coincidencia = curp.match(
-            /^([A-Z][AEIOUX][A-Z]{2})(\d{6})([HM])([A-Z]{2})([B-DF-HJ-NP-TV-Z]{3})([A-Z0-9])(\d)$/
-        );
-        if (!coincidencia || !estadosCurp.has(coincidencia[4]) ||
-            !fechaValida(curp, 4)) {
-            return false;
-        }
-
-        const valores = "0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
-        let suma = 0;
-        for (let indice = 0; indice < 17; indice++) {
-            const valorCaracter = valores.indexOf(curp[indice]);
-            if (valorCaracter < 0) return false;
-            suma += valorCaracter * (18 - indice);
-        }
-        return (10 - suma % 10) % 10 === Number(curp[17]);
+        return /^(?=.*[A-ZÑ])(?=.*[0-9])[A-ZÑ0-9]{18}$/.test(curp);
     }
 
     function esRfc(valor) {
         const rfc = String(valor || "").trim().toUpperCase();
-        if (rfc === "XAXX010101000" || rfc === "XEXX010101000") {
-            return true;
-        }
-        if (!/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{2}[0-9A]$/.test(rfc)) {
-            return false;
-        }
-
-        const fechaOffset = rfc.length === 12 ? 3 : 4;
-        if (!fechaValida(rfc, fechaOffset)) return false;
-
-        const alfabeto = "0123456789ABCDEFGHIJKLMN&OPQRSTUVWXYZ Ñ";
-        const normalizado = rfc.length === 12 ? ` ${rfc}` : rfc;
-        let suma = 0;
-        for (let indice = 0; indice < 12; indice++) {
-            const valorCaracter = alfabeto.indexOf(normalizado[indice]);
-            if (valorCaracter < 0) return false;
-            suma += valorCaracter * (13 - indice);
-        }
-        const residuo = suma % 11;
-        const verificador = residuo === 0
-            ? "0" : residuo === 1 ? "A" : String(11 - residuo);
-        return verificador === rfc[rfc.length - 1];
+        return /^(?=.*[A-ZÑ&])(?=.*[0-9])[A-ZÑ&0-9]{12,13}$/.test(rfc);
     }
 
     function validarIdentificador(valor, tipoPersona, obligatorio = false) {
@@ -153,13 +99,13 @@
 
             mensaje: tipo === "MORAL"
 
-                ? "Ingresa un RFC válido de 12 caracteres para persona moral."
+                ? "Ingresa un RFC de 12 caracteres con letras y números para persona moral."
 
                 : tipo === "FISICA"
 
-                    ? "Ingresa un RFC válido de 13 caracteres o una CURP válida para persona física."
+                    ? "Ingresa un RFC de 13 caracteres o una CURP de 18, con letras y números."
 
-                    : "Ingresa un RFC (12 o 13 caracteres) o CURP (18) válido."
+                    : "Ingresa un RFC (12 o 13 caracteres) o CURP (18), con letras y números."
 
         };
 

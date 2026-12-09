@@ -325,12 +325,30 @@ document.addEventListener("DOMContentLoaded", () => {
             confirmacion.appendChild(bloque);
         });
         modalConfirmacion.show();
+        cargarMesasConfirmacion();
     }
 
+    const mesaConfirmacion = document.getElementById('mesa-confirmacion');
+    async function cargarMesasConfirmacion() {
+        btnGuardar.disabled = true;
+        mesaConfirmacion.disabled = true;
+        mesaConfirmacion.replaceChildren(new Option('Selecciona una mesa', ''));
+        const estado = document.getElementById('estado-mesa-confirmacion');
+        try {
+            const respuesta = await fetch(API + '?accion=mesas&idMateria=' + encodeURIComponent(parte1.idMateria), {credentials:'same-origin'});
+            const datos = await respuesta.json();
+            if (!respuesta.ok || !datos.ok) throw new Error(datos.mensaje || 'No fue posible consultar las mesas.');
+            for (const mesa of datos.mesas || []) mesaConfirmacion.add(new Option(mesa.nombreMesa || mesa.nombre, String(mesa.idMesa)));
+            mesaConfirmacion.disabled = mesaConfirmacion.options.length < 2;
+            estado.textContent = mesaConfirmacion.disabled ? 'No hay mesas compatibles.' : 'Selecciona una mesa.';
+        } catch (error) { estado.textContent = error.message; }
+    }
+    mesaConfirmacion.addEventListener('change', () => { btnGuardar.disabled = !mesaConfirmacion.value || enviando; });
     btnGuardar.addEventListener("click", guardarExpediente);
 
     async function guardarExpediente() {
         if (enviando || !parte1 || !validarFormulario(true)) return;
+        if (mesaConfirmacion.disabled || Number(mesaConfirmacion.value) <= 0) { mostrarError("Selecciona una mesa compatible."); return; }
         enviando = true;
         btnGuardar.disabled = true;
 
@@ -365,6 +383,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
         const parametros = new URLSearchParams({
             idMateria: String(parte1.idMateria),
+            idMesa: mesaConfirmacion.value,
             direccion: direccionCompleta(),
             descripcion: formElements.descripcion.value.trim(),
             partesJson: JSON.stringify(partes),

@@ -1,5 +1,6 @@
 package mx.edu.utez.sij.controller.api.oficialia;
 
+import mx.edu.utez.sij.model.oficialia.RevisionDuplicidad;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -66,6 +67,8 @@ public class DuplicidadOficioServlet extends HttpServlet {
             Consulta consulta = leerConsulta(request);
             String accion = valor(request.getParameter("accion"));
             if (accion.isBlank() || "buscar".equals(accion)) {
+                session.removeAttribute(RevisionDuplicidad.REVISADA);
+                session.removeAttribute(RevisionDuplicidad.AUTORIZADA);
                 List<Map<String, Object>> coincidencias =
                         buscar(consulta, idJuzgado);
                 Map<String, Object> respuesta = new HashMap<>();
@@ -95,25 +98,38 @@ public class DuplicidadOficioServlet extends HttpServlet {
                 Map<String, Object> respuesta = new HashMap<>();
                 respuesta.put("ok", true);
                 respuesta.put("detalles", detalles);
+                session.removeAttribute(RevisionDuplicidad.AUTORIZADA);
+                session.setAttribute(RevisionDuplicidad.REVISADA, RevisionDuplicidad.capturar(
+                        idUsuario, idJuzgado, consulta.idMateria, consulta.nombrePromovente,
+                        consulta.curpRfcPromovente, consulta.nombreDemandado, consulta.curpRfcDemandado,
+                        consulta.descripcion, detalles));
                 JsonResponseUtil.sendJson(
                         response, HttpServletResponse.SC_OK, respuesta);
                 return;
             }
 
             if ("decision".equals(accion)) {
-                dao.registrarDecision(
-                        idUsuario,
-                        idJuzgado,
-                        valor(request.getParameter("decision")),
-                        consulta.nombrePromovente,
-                        consulta.curpRfcPromovente,
-                        consulta.nombreDemandado,
-                        consulta.curpRfcDemandado,
-                        consulta.idMateria,
-                        consulta.descripcion);
-                JsonResponseUtil.sendJson(
-                        response, HttpServletResponse.SC_OK,
-                        Map.of("ok", true, "registrado", true));
+                if (!"OPERADOR_OFICIALIA".equals(rol)) {
+                    JsonResponseUtil.sendMessage(response, HttpServletResponse.SC_FORBIDDEN,
+                            false, "Solo el capturista puede decidir sobre coincidencias.");
+                    return;
+                }
+                session.removeAttribute(RevisionDuplicidad.AUTORIZADA);
+                Object revisada = session.getAttribute(RevisionDuplicidad.REVISADA);
+                RevisionDuplicidad revision = revisada instanceof RevisionDuplicidad r ? r : null;
+                String decision = valor(request.getParameter("decision"));
+                List<Map<String,Object>> coincidencias = dao.registrarDecision(
+                        idUsuario, idJuzgado, decision, consulta.nombrePromovente, consulta.curpRfcPromovente,
+                        consulta.nombreDemandado, consulta.curpRfcDemandado, consulta.idMateria,
+                        consulta.descripcion, revision);
+                session.removeAttribute(RevisionDuplicidad.REVISADA);
+                if ("CONTINUAR".equals(decision)) {
+                    session.setAttribute(RevisionDuplicidad.AUTORIZADA, RevisionDuplicidad.capturar(
+                            idUsuario, idJuzgado, consulta.idMateria, consulta.nombrePromovente,
+                            consulta.curpRfcPromovente, consulta.nombreDemandado, consulta.curpRfcDemandado,
+                            consulta.descripcion, coincidencias));
+                }
+                JsonResponseUtil.sendJson(response, HttpServletResponse.SC_OK, Map.of("ok", true, "registrado", true));
                 return;
             }
 

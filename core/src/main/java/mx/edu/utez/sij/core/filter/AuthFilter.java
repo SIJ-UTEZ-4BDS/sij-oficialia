@@ -53,7 +53,21 @@ public class AuthFilter implements Filter {
             return;
         }
 
-        boolean isAdminRoute = path.startsWith("/views/admin/") ||
+        boolean vistaAdminOficialia = path.matches(
+                "/views/oficialia/(administracion|usuarios|registrar-usuario|editar-usuario|confirmar-baja|distritos|formulario-distrito|materias|formulario-materia|juzgados|formulario-juzgado|auditoria)\\.html"
+        );
+
+        if (vistaAdminOficialia
+                && !"ADMIN_OFICIALIA".equals(rol)) {
+
+            resp.sendError(
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "No tiene permisos de administracion de Oficialia."
+            );
+            return;
+        }
+
+boolean isAdminRoute = path.startsWith("/views/admin/") ||
                 path.startsWith("/api/admin/");
         boolean isManagerRole = rol.equals("SUPER_ADMIN") || rol.startsWith("ADMIN_");
 

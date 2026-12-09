@@ -56,8 +56,7 @@
                         <p>
                             El folio identifica la recepción;
                             si procede, se genera el expediente
-                            y Oficialía asigna automáticamente
-                            una Mesa compatible.
+                            y Oficialía selecciona una mesa compatible.
                         </p>
 
                     </div>
@@ -92,7 +91,7 @@
 
                     </div>
 
-                    <form id="form-registro">
+                    <form id="form-registro" autocomplete="off">
 
                         <h2>Confirmación del domicilio</h2>
 
@@ -159,12 +158,23 @@
                                 Referencia del asunto *
                                 <input type="text"
                                        id="descripcion"
-                                       required>
+                                       readonly required>
                             </label>
 
                         </div>
 
                     </form>
+
+                    <div class="ofi-campos" style="margin-top: 16px;">
+                        <label>
+                            Mesa de primera instancia (solo si procede) *
+                            <select id="mesa-primera-instancia" disabled>
+                                <option value="">Consultando mesas...</option>
+                            </select>
+                        </label>
+                        <button type="button" class="ofi-button" id="btn-consultar-mesas">Actualizar mesas</button>
+                    </div>
+                    <p id="estado-mesas" role="status" aria-live="polite"></p>
 
                     <div id="mensaje-final"
                          role="alert"
@@ -216,6 +226,40 @@
 
     const formulario =
         document.getElementById('form-registro');
+
+    const selectorMesa = document.getElementById('mesa-primera-instancia');
+    const estadoMesas = document.getElementById('estado-mesas');
+    let consultandoMesas = false;
+
+    async function cargarMesas() {
+        if (!demanda || consultandoMesas || enviando || registroConfirmado) return;
+        consultandoMesas = true;
+        selectorMesa.disabled = true;
+        btnProcede.disabled = true;
+        selectorMesa.replaceChildren(new Option('Selecciona una mesa', ''));
+        estadoMesas.textContent = 'Consultando mesas compatibles...';
+        try {
+            const respuesta = await fetch('../../api/oficialia/mesas-oficio?accion=mesas&idMateria=' +
+                encodeURIComponent(demanda.idMateria), {credentials: 'same-origin', headers: {Accept: 'application/json'}});
+            const datos = await respuesta.json();
+            if (!respuesta.ok || !datos.ok) throw new Error(datos.mensaje || 'No fue posible consultar las mesas.');
+            const mesas = datos.mesas || [];
+            for (const mesa of mesas) {
+                selectorMesa.add(new Option(mesa.nombreMesa || mesa.nombre, String(mesa.idMesa)));
+            }
+            selectorMesa.disabled = !mesas.length;
+            estadoMesas.textContent = mesas.length ? 'Selecciona una mesa activa de tu juzgado y materia.' : 'No hay mesas compatibles disponibles. No se puede registrar como procedente.';
+        } catch (error) {
+            estadoMesas.textContent = error.message;
+        } finally {
+            consultandoMesas = false;
+            btnProcede.disabled = registroConfirmado || !selectorMesa.value;
+        }
+    }
+    selectorMesa.addEventListener('change', () => {
+        btnProcede.disabled = !selectorMesa.value || enviando || registroConfirmado || consultandoMesas;
+    });
+    document.getElementById('btn-consultar-mesas').addEventListener('click', cargarMesas);
 
     function valor(id) {
 
@@ -290,8 +334,8 @@
                 return;
             }
 
-            btnProcede.disabled = false;
             btnNoProcede.disabled = false;
+            await cargarMesas();
 
         } catch (error) {
 
@@ -452,14 +496,9 @@
 
         }
 
-        if (demanda.estadoDuplicidad === 'ASUNTO_DIFERENTE') {
-
-            RegistroFinal.mensaje(
-                'El registro con coincidencias requiere una validación adicional.'
-            );
-
+        if (selectorMesa.disabled || !Number.isInteger(Number(selectorMesa.value)) || Number(selectorMesa.value) <= 0) {
+            RegistroFinal.mensaje("Selecciona una mesa compatible.");
             return;
-
         }
 
         if (!confirm(
@@ -495,6 +534,7 @@
                 prepararPartes(componentes);
 
             const parametros = new URLSearchParams();
+            parametros.set("idMesa", selectorMesa.value);
 
             parametros.set(
                 'idMateria',
@@ -528,7 +568,7 @@
 
             parametros.set(
                 'aceptarDuplicidad',
-                'false'
+                String(demanda.estadoDuplicidad === 'ASUNTO_DIFERENTE')
             );
 
             const respuesta = await fetch(
@@ -568,7 +608,12 @@
             const datos = await respuesta.json();
 
             if (respuesta.status === 409) {
-
+                // La autorización se comprueba otra vez en Oracle; si cambió, se exige otra revisión.
+                if (confirm('Las coincidencias requieren una nueva revisión. ¿Regresar a revisarlas?')) {
+                    RegistroFinal.invalidarRevision();
+                    location.href = 'revision-coincidencias.html';
+                    return;
+                }
                 throw new Error(
 
                     datos.mensaje ||
@@ -684,7 +729,7 @@
 
             enviando = false;
 
-            btnProcede.disabled = registroConfirmado;
+            btnProcede.disabled = registroConfirmado || !selectorMesa.value;
 
             btnNoProcede.disabled = registroConfirmado;
 

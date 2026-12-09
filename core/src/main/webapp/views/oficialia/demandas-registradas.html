@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SIJ Morelos | Demandas registradas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="../../assets/css/oficialia-ui.css" rel="stylesheet">
+    <link href="../../assets/css/registro-final.css" rel="stylesheet">
+    <style>
+        .demanda-filtros { display:grid; grid-template-columns:2fr 1fr 1fr; gap:16px; margin:24px 0; }
+        .demanda-filtros label { display:flex; flex-direction:column; gap:8px; }
+        .demanda-filtros input,.demanda-filtros select { width:100%; min-height:42px; border:1px solid #DDE4DF; border-radius:4px; padding:10px; font:inherit; background:white; color:inherit; }
+        .demanda-archivo { display:flex; gap:8px; align-items:center; margin:12px 0; }
+        .demanda-estado { white-space:nowrap; }
+        .demanda-detalle { display:grid; grid-template-columns:1fr 2fr; gap:10px 16px; overflow-wrap:anywhere; }
+        .demanda-detalle dt { font-weight:600; } .demanda-detalle dd { margin:0; }
+        @media(max-width:800px){.demanda-filtros{grid-template-columns:1fr;}}
+    </style>
+</head>
+<body class="ofi-page ofi-panel-page ofi-promovente-page ofi-flujo-page ofi-final-page">
+<div class="ofi-shell">
+    <div id="ofi-sidebar-contenedor"></div>
+    <div class="ofi-main">
+        <div id="ofi-topbar-contenedor"></div>
+        <main class="ofi-content"><div class="ofi-container">
+            <p class="ofi-eyebrow">SIJ MORELOS / OFICIALÍA DE PARTES</p>
+            <h1 class="ofi-title">Demandas registradas</h1>
+            <p class="ofi-subtitle">Consulta de solicitudes de tu juzgado, con o sin expediente generado.</p>
+            <section class="ofi-card ofi-promovente-card">
+                <div class="ofi-final-bandeja-header"><h2>Registro de demandas</h2>
+                    <a class="ofi-button ofi-button-primary" href="nueva-demanda.html">Nueva demanda</a></div>
+                <div class="demanda-filtros">
+                    <label>Buscar <input type="search" id="buscar" placeholder="Folio, expediente, capturista o mesa" autocomplete="off"></label>
+                    <label>Materia <select id="materia"><option value="">Todas</option></select></label>
+                    <label>Estado <select id="estado"><option value="">Todos</option></select></label>
+                </div>
+                <label class="demanda-archivo" id="archivo-contenedor" hidden style="display:none"><input type="checkbox" id="archivadas" checked> Incluir registros archivados</label>
+                <p id="conteo" role="status" aria-live="polite">Consultando Oracle...</p>
+                <div class="ofi-final-tabla-contenedor" style="overflow-x:auto">
+                    <table class="ofi-final-tabla">
+                        <thead><tr><th>Folio</th><th>Fecha de recepción</th><th>Materia</th><th>Expediente</th><th>Estado</th><th>Mesa</th><th>Acción</th></tr></thead>
+                        <tbody id="tabla-demandas"><tr><td colspan="7">Cargando demandas...</td></tr></tbody>
+                    </table>
+                </div>
+                <div id="mensaje-final" role="alert" hidden></div>
+                <div class="ofi-final-actions"><button id="actualizar" class="ofi-button" type="button">Actualizar</button><a class="ofi-button" href="panel.html">Volver al panel</a></div>
+            </section>
+        </div></main>
+    </div>
+</div>
+<dialog id="detalle" class="ofi-final-dialog"><h2>Detalle de la demanda</h2><dl id="detalle-campos" class="demanda-detalle"></dl>
+    <div class="ofi-final-actions"><a id="ver-expediente" class="ofi-button ofi-button-primary" hidden>Ver expediente</a><button id="cerrar-detalle" type="button" class="ofi-button">Cerrar</button></div>
+</dialog>
+<script src="../../assets/js/oficialia/flujo-demanda.js"></script>
+<script src="../../assets/js/oficialia/registro-final.js"></script>
+<script src="../../assets/js/oficialia/demandas-registradas.js"></script>
+</body>
+</html>

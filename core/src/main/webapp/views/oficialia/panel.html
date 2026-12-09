@@ -34,6 +34,7 @@
         Demandas
       </a>
 
+      <a href="demandas-registradas.html"><i class="bi bi-journal-text"></i> Demandas registradas</a>
       <a href="bandeja-expedientes.html">
         <i class="bi bi-people"></i>
         Expedientes
@@ -184,13 +185,14 @@
               Nueva demanda
             </a>
 
+            <a class="ofi-button" href="demandas-registradas.html">Consultar demandas registradas</a>
             <a class="ofi-button"
                href="bandeja-expedientes.html">
               Ver expedientes
             </a>
 
             <a class="ofi-button"
-               href="administracion.html">
+               href="administracion.html" id="btn-administracion" style="display:none">
               Administrar usuarios
             </a>
 
@@ -248,6 +250,18 @@
 
       document.getElementById('ofi-rol').textContent =
               sesion.rol || '';
+      const btnAdmin = document.getElementById('btn-administracion');
+
+      if (btnAdmin) {
+          btnAdmin.style.display =
+              sesion.rol === 'ADMIN_OFICIALIA'
+                  ? '' : 'none';
+      }
+
+      if (sesion.rol === 'ADMIN_OFICIALIA' && btnAdmin) {
+          btnAdmin.textContent = 'Administración de Oficialía';
+      }
+
 
       return true;
 

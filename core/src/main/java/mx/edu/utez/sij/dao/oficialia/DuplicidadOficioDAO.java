@@ -8,6 +8,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
 import mx.edu.utez.sij.core.config.ConexionOracle;
+import mx.edu.utez.sij.model.oficialia.RevisionDuplicidad;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -162,7 +163,7 @@ public class DuplicidadOficioDAO {
         return detalles;
     }
 
-    public void registrarDecision(
+    public List<Map<String, Object>> registrarDecision(
             int idUsuario,
             int idJuzgado,
             String decision,
@@ -171,7 +172,8 @@ public class DuplicidadOficioDAO {
             String nombreDemandado,
             String curpRfcDemandado,
             int idMateria,
-            String descripcion
+            String descripcion,
+            RevisionDuplicidad revision
     ) throws SQLException {
 
         String accion = switch (decision) {
@@ -211,6 +213,12 @@ public class DuplicidadOficioDAO {
                     );
                 }
 
+                if (revision == null || !revision.autoriza(idUsuario, idJuzgado, idMateria,
+                        nombrePromovente, curpRfcPromovente, nombreDemandado, curpRfcDemandado,
+                        descripcion, coincidencias)) {
+                    throw new IllegalArgumentException("Revisa nuevamente las coincidencias antes de decidir.");
+                }
+
                 registrarEvento(
                         conn,
                         idUsuario,
@@ -222,6 +230,7 @@ public class DuplicidadOficioDAO {
                 );
 
                 conn.commit();
+                return coincidencias;
 
             } catch (Exception e) {
 

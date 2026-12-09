@@ -54,9 +54,9 @@
                         <h3>Carga de archivos</h3>
 
                         <p>
-                            Tras revisar que no es la misma demanda,
-                            se pueden escanear y adjuntar oficios,
-                            comprobantes y evidencias.
+                            La carga definitiva de PDF se realiza después de generar el expediente,
+                            desde Gestionar anexos. Puedes revisar los archivos aquí; conserva tus originales
+                            para adjuntarlos al expediente confirmado.
                         </p>
 
                     </div>
@@ -414,10 +414,8 @@
 
         try {
 
-            RegistroFinal.guardarSeleccion(
-                demanda,
-                archivos
-            );
+            if (archivos.length && !confirm('Los PDF no se han subido. ¿Continuar al registro y adjuntarlos después desde el expediente?')) return;
+            RegistroFinal.guardarSeleccion(demanda, []);
 
             RegistroFinal.invalidarRevision();
 

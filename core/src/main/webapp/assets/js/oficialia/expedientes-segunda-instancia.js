@@ -132,7 +132,7 @@ const ExpedientesOficialia = (() => {
 
 
         const datos = await consultar(
-            API + '?accion=historial'
+            API + '?accion=expedientes'
         );
 
 
@@ -332,28 +332,40 @@ function activarMenu(seccion) {
     }
 
 
-    function mostrarAnexos() {
-
-
-        texto(
-            'titulo-expediente',
-            expediente.folio + ' / Anexos'
-        );
-
-
+    async function mostrarAnexos() {
+        texto('titulo-expediente', (expediente.numeroExpediente || expediente.folio) + ' / Anexos');
         const tabla = elemento('tabla-anexos');
-
-
         tabla.replaceChildren();
-
-
-        const fila = tabla.insertRow();
-        const celda = fila.insertCell();
-
-
-        celda.colSpan = 4;
-        celda.textContent =
-            'La consulta de documentos requiere conectar el almacenamiento institucional.';
+        try {
+            const idRegistro = Number(expediente.idRegistro);
+            if (!Number.isSafeInteger(idRegistro) || idRegistro <= 0) throw new Error('Registro no disponible.');
+            const base = '../../api/oficialia/anexos?idRegistro=' + idRegistro;
+            const respuesta = await fetch(base, {credentials: 'same-origin', cache: 'no-store'});
+            const datos = await respuesta.json();
+            if (!respuesta.ok || !datos.ok) throw new Error(datos.mensaje || 'No se pudieron consultar los anexos.');
+            for (const anexo of datos.anexos) {
+                const fila = tabla.insertRow();
+                fila.insertCell().textContent = anexo.nombreArchivo;
+                fila.insertCell().textContent = anexo.tipoDocumento;
+                fila.insertCell().textContent = anexo.fechaCarga.replace('T', ' ').slice(0,16);
+                const celda = fila.insertCell();
+                if (anexo.disponible) {
+                    const enlace = document.createElement('a');
+                    enlace.href = base + '&idAnexo=' + encodeURIComponent(anexo.idAnexo);
+                    enlace.textContent = 'Descargar';
+                    celda.appendChild(enlace);
+                } else celda.textContent = 'No disponible en este servidor';
+            }
+            if (!datos.anexos.length) {
+                const celda = tabla.insertRow().insertCell();
+                celda.colSpan = 4;
+                celda.textContent = 'Sin anexos registrados.';
+            }
+        } catch (error) {
+            const celda = tabla.insertRow().insertCell();
+            celda.colSpan = 4;
+            celda.textContent = error.message;
+        }
     }
 
 
@@ -395,30 +407,36 @@ function activarMenu(seccion) {
 
 
     async function validarAnexo() {
-
-
-        try {
-
-
-            const archivo = elemento('archivo-anexo').files[0];
-
-
-            await validarPDF(archivo);
-
-
-            mensaje(
-                'PDF validado: ' + archivo.name
-                + '. La carga definitiva al servidor está pendiente.'
-            );
-
-
-        } catch (error) {
-
-
-            mensaje(error.message, true);
-
-
+        const entrada = elemento('archivo-anexo');
+        const tipo = elemento('tipo-anexo');
+        const mensaje = elemento('mensaje-expediente');
+        const boton = document.querySelector('#zona-anexo button');
+        const archivo = entrada.files[0];
+        mensaje.hidden = false;
+        if (!archivo || !tipo.value || !archivo.name.toLowerCase().endsWith('.pdf') || archivo.size < 5 || archivo.size > 10 * 1024 * 1024) {
+            mensaje.textContent = 'Selecciona el tipo y un PDF de hasta 10 MB.';
+            return;
         }
+        if (boton.disabled) return;
+        boton.disabled = true;
+        try {
+            if (await archivo.slice(0,5).text() !== '%PDF-') throw new Error('El archivo no tiene firma PDF.');
+            const datos = new FormData();
+            datos.append('idRegistro', String(expediente.idRegistro));
+            datos.append('tipoDocumento', tipo.value);
+            datos.append('archivo', archivo);
+            const respuesta = await fetch('../../api/oficialia/anexos', {
+                method: 'POST', credentials: 'same-origin', headers: {'X-Oficialia': '1'}, body: datos
+            });
+            const resultado = await respuesta.json();
+            if (!respuesta.ok || !resultado.ok) throw new Error(resultado.mensaje || 'No se pudo guardar el anexo.');
+            entrada.value = '';
+            tipo.value = '';
+            mensaje.textContent = 'Anexo guardado correctamente.';
+            await mostrarAnexos();
+        } catch (error) {
+            mensaje.textContent = error.message;
+        } finally { boton.disabled = false; }
     }
 
 
@@ -487,43 +505,79 @@ function activarMenu(seccion) {
 
     }
 
-function mostrarSolicitud() {
+    async function consultarSegundaInstancia() {
+        const datos = await consultar('../../api/oficialia/segunda-instancia?idExpediente=' + encodeURIComponent(expediente.idExpediente));
+        return datos.situacion;
+    }
 
+    function avisoSegunda(datos) {
+        const audiencia = datos.audienciaFinalizada
+            ? 'Existe una audiencia finalizada; no acredita por si sola una resolucion definitiva.'
+            : 'No se encontro una audiencia finalizada.';
+        const toca = datos.folioToca
+            ? ' Toca existente: ' + datos.folioToca + ' (' + (datos.estadoToca || 'sin estado') + '). No se permite duplicarla.'
+            : ' No se puede registrar una nueva toca hasta verificar la resolucion previa.';
+        return audiencia + toca;
+    }
 
-        llenar('expediente', expediente.folio);
+    async function selectorSegundaInstancia() {
+        const campo = elemento('expediente');
+        if (!campo) return;
+        const lista = await recuperarExpedientes();
+        const selector = document.createElement('select');
+        selector.setAttribute('aria-label','Seleccionar expediente de origen');
+        selector.style.width = '100%';
+        selector.style.marginBottom = '8px';
+        selector.add(new Option('Seleccionar expediente existente', ''));
+        lista.forEach(item => selector.add(new Option((item.numeroExpediente || item.folio) + ' - ' + item.materia, item.folio)));
+        selector.value = obtenerFolio() || '';
+        campo.before(selector);
+        selector.addEventListener('change', () => {
+            if (!selector.value) return;
+            guardarFolio(selector.value);
+            location.href = 'solicitud-segunda-instancia.html?folio=' + encodeURIComponent(selector.value);
+        });
+    }
+
+    async function mostrarSolicitud() {
+        const datos = await consultarSegundaInstancia();
+        llenar('expediente', datos.numeroExpediente);
         llenar('materia', expediente.materia);
+        llenar('distrito', datos.distrito || 'No disponible');
+        llenar('estado', datos.folioToca ? (datos.estadoToca || 'Toca existente') : 'Resolucion pendiente de verificar');
+        const info = document.querySelector('.exp-info p');
+        if (info) info.textContent = 'Consulta del expediente, su toca existente y las salas compatibles. El registro requiere verificar la resolucion previa.';
+        mensaje(avisoSegunda(datos));
+    }
 
-
-        llenar(
-            'distrito',
-            expediente.distrito
-            || sesion.nombreDistrito
-            || 'No disponible'
-        );
-
-
-        llenar('estado', 'Sin registrar');
+    async function mostrarSala() {
+        const datos = await consultarSegundaInstancia();
+        llenar('expediente', datos.numeroExpediente);
+        llenar('distrito', datos.distrito || 'No disponible');
+        const sala = elemento('sala');
+        const magistrado = elemento('magistrado');
+        const salas = datos.salas || [];
+        sala.replaceChildren(new Option('Seleccionar sala', ''));
+        magistrado.replaceChildren(new Option('Vinculado a la sala', ''));
+        magistrado.disabled = true;
+        salas.forEach(item => sala.add(new Option(item.nombreSala || 'Sala ' + item.idSala, String(item.idSala))));
+        sala.disabled = salas.length === 0;
+        sala.addEventListener('change', () => {
+            const seleccion = salas.find(item => String(item.idSala) === sala.value);
+            magistrado.replaceChildren(new Option(seleccion ? (seleccion.magistrado || 'Nombre no disponible') : 'Vinculado a la sala', seleccion ? String(seleccion.idMagistrado) : ''));
+        });
+        const generar = elemento('btn-generar-toca');
+        if (generar) { generar.disabled = true; generar.removeAttribute('data-requiere-expediente'); }
+        document.querySelectorAll('[data-requiere-expediente]').forEach(boton => {
+            boton.disabled = true;
+            boton.removeAttribute('data-requiere-expediente');
+        });
+        const info = document.querySelector('.exp-info p');
+        if (info) info.textContent = 'Consulta de salas y magistrados vinculados. No se registra ni se modifica una toca en esta pantalla.';
+        mensaje(avisoSegunda(datos) + (salas.length ? '' : ' No hay salas compatibles con magistrado asignado en este distrito.'));
     }
 
 
-    function mostrarSala() {
-
-
-        llenar('expediente', expediente.folio);
-
-
-        llenar(
-            'distrito',
-            expediente.distrito
-            || sesion.nombreDistrito
-            || 'No disponible'
-        );
-
-
-        mensaje(
-            'La disponibilidad de Salas y Magistrados deberá consultarse en el módulo de Tocas.'
-        );
-    }
 
 
     function mostrarAlternativa() {
@@ -551,8 +605,10 @@ function mostrarSolicitud() {
 
 
             activarMenu(seccion);
-
-
+            if (pagina === 'solicitud') {
+                await selectorSegundaInstancia();
+                if (!obtenerFolio()) return;
+            }
             await recuperarExpediente();
 
 
@@ -565,7 +621,7 @@ function mostrarSolicitud() {
 
 
                 case 'anexos':
-                    mostrarAnexos();
+                    await mostrarAnexos();
                     break;
 
 
@@ -575,12 +631,12 @@ function mostrarSolicitud() {
 
 
                 case 'solicitud':
-                    mostrarSolicitud();
+                    await mostrarSolicitud();
                     break;
 
 
                 case 'sala':
-                    mostrarSala();
+                    await mostrarSala();
                     break;
 
 
